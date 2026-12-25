@@ -1,0 +1,11 @@
+{
+  "vocab_size": 4096,
+  "eos_id": 0,
+  "pad_id": 1,
+  "english_train_tokens": 4253154,
+  "english_val_tokens": 72341,
+  "stem_train_tokens": 1605400,
+  "stem_val_tokens": 56043,
+  "sft_rows": 12664,
+  "leakage_check": "PASS (Topic A has 0 STEM keywords; Topic B has 0 overlap with official sciq_test.parquet)"
+}

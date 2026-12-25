@@ -1,0 +1,1829 @@
+{
+  "project": "transformers-from-scratch \u2014 Modern Transformers From Scratch",
+  "memory_footprint": "~1.4 GB (CPU / Apple Silicon / Entry GPU)",
+  "peak_vram_mb": 1447.9,
+  "elapsed_sec": 920.7,
+  "model_config": {
+    "params": 15733632,
+    "params_m": 15.73,
+    "layers": 6,
+    "d_model": 384,
+    "n_heads": 6,
+    "d_ffn": 1536,
+    "vocab_size": 4096
+  },
+  "dataset_meta": {
+    "vocab_size": 4096,
+    "eos_id": 0,
+    "pad_id": 1,
+    "english_train_tokens": 4253154,
+    "english_val_tokens": 72341,
+    "stem_train_tokens": 1605400,
+    "stem_val_tokens": 56043,
+    "sft_rows": 12664,
+    "leakage_check": "PASS (Topic A has 0 STEM keywords; Topic B has 0 overlap with official sciq_test.parquet)"
+  },
+  "tokenizer_demos": [
+    {
+      "text": "The cat sat on the warm mat.",
+      "ids": [
+        844,
+        770,
+        1574,
+        242,
+        161,
+        1182,
+        2190,
+        16
+      ],
+      "tokens": [
+        "The",
+        " cat",
+        " sat",
+        " on",
+        " the",
+        " warm",
+        " mat",
+        "."
+      ]
+    },
+    {
+      "text": "Photosynthesis turns sunlight into oxygen.",
+      "ids": [
+        49,
+        71,
+        215,
+        1249,
+        1667,
+        3453,
+        2776,
+        506,
+        1097,
+        16
+      ],
+      "tokens": [
+        "P",
+        "h",
+        "ot",
+        "osy",
+        "nthesis",
+        " turns",
+        " sunlight",
+        " into",
+        " oxygen",
+        "."
+      ]
+    },
+    {
+      "text": "Gravity pulls Earth around the Sun.",
+      "ids": [
+        40,
+        81,
+        1824,
+        1614,
+        82,
+        1367,
+        456,
+        161,
+        2834,
+        16
+      ],
+      "tokens": [
+        "G",
+        "r",
+        "avity",
+        " pull",
+        "s",
+        " Earth",
+        " around",
+        " the",
+        " Sun",
+        "."
+      ]
+    },
+    {
+      "text": "Question: What is an atom?",
+      "ids": [
+        2,
+        438,
+        209,
+        224,
+        781,
+        33
+      ],
+      "tokens": [
+        "",
+        " What",
+        " is",
+        " an",
+        " atom",
+        "?"
+      ]
+    }
+  ],
+  "curves": {
+    "stage1_english": [
+      {
+        "step": 1,
+        "train_loss": 8.428,
+        "eng_bpb": 3.0115,
+        "stem_bpb": 3.241
+      },
+      {
+        "step": 100,
+        "train_loss": 3.94,
+        "eng_bpb": 1.3573,
+        "stem_bpb": 3.0181
+      },
+      {
+        "step": 200,
+        "train_loss": 3.405,
+        "eng_bpb": 1.1594,
+        "stem_bpb": 3.0317
+      },
+      {
+        "step": 300,
+        "train_loss": 3.082,
+        "eng_bpb": 1.0918,
+        "stem_bpb": 3.1309
+      },
+      {
+        "step": 400,
+        "train_loss": 2.986,
+        "eng_bpb": 1.0088,
+        "stem_bpb": 3.2021
+      },
+      {
+        "step": 500,
+        "train_loss": 2.882,
+        "eng_bpb": 0.9769,
+        "stem_bpb": 3.113
+      },
+      {
+        "step": 600,
+        "train_loss": 2.768,
+        "eng_bpb": 0.9318,
+        "stem_bpb": 3.1179
+      },
+      {
+        "step": 700,
+        "train_loss": 2.704,
+        "eng_bpb": 0.9081,
+        "stem_bpb": 3.083
+      },
+      {
+        "step": 800,
+        "train_loss": 2.499,
+        "eng_bpb": 0.877,
+        "stem_bpb": 3.0568
+      },
+      {
+        "step": 900,
+        "train_loss": 2.445,
+        "eng_bpb": 0.8538,
+        "stem_bpb": 3.0744
+      },
+      {
+        "step": 1000,
+        "train_loss": 2.298,
+        "eng_bpb": 0.8288,
+        "stem_bpb": 3.1146
+      },
+      {
+        "step": 1100,
+        "train_loss": 2.546,
+        "eng_bpb": 0.8085,
+        "stem_bpb": 3.017
+      },
+      {
+        "step": 1200,
+        "train_loss": 2.25,
+        "eng_bpb": 0.8,
+        "stem_bpb": 3.035
+      },
+      {
+        "step": 1300,
+        "train_loss": 2.222,
+        "eng_bpb": 0.7862,
+        "stem_bpb": 3.0539
+      },
+      {
+        "step": 1400,
+        "train_loss": 2.135,
+        "eng_bpb": 0.775,
+        "stem_bpb": 3.0138
+      },
+      {
+        "step": 1500,
+        "train_loss": 2.156,
+        "eng_bpb": 0.7719,
+        "stem_bpb": 3.0157
+      },
+      {
+        "step": 1600,
+        "train_loss": 2.196,
+        "eng_bpb": 0.7677,
+        "stem_bpb": 3.0172
+      }
+    ],
+    "stage2a_naive": [
+      {
+        "step": 50,
+        "eng_bpb": 1.3559,
+        "stem_bpb": 2.1168
+      },
+      {
+        "step": 100,
+        "eng_bpb": 1.3103,
+        "stem_bpb": 1.9317
+      },
+      {
+        "step": 150,
+        "eng_bpb": 1.4006,
+        "stem_bpb": 1.8145
+      },
+      {
+        "step": 200,
+        "eng_bpb": 1.5074,
+        "stem_bpb": 1.7355
+      },
+      {
+        "step": 250,
+        "eng_bpb": 1.5856,
+        "stem_bpb": 1.6777
+      },
+      {
+        "step": 300,
+        "eng_bpb": 1.5307,
+        "stem_bpb": 1.6241
+      },
+      {
+        "step": 350,
+        "eng_bpb": 1.632,
+        "stem_bpb": 1.5945
+      },
+      {
+        "step": 400,
+        "eng_bpb": 1.6643,
+        "stem_bpb": 1.555
+      },
+      {
+        "step": 450,
+        "eng_bpb": 1.6719,
+        "stem_bpb": 1.54
+      }
+    ],
+    "stage2b_clean": [
+      {
+        "step": 60,
+        "eng_bpb": 0.811,
+        "stem_bpb": 2.1501
+      },
+      {
+        "step": 120,
+        "eng_bpb": 0.8092,
+        "stem_bpb": 1.9594
+      },
+      {
+        "step": 180,
+        "eng_bpb": 0.8027,
+        "stem_bpb": 1.8656
+      },
+      {
+        "step": 240,
+        "eng_bpb": 0.7979,
+        "stem_bpb": 1.8032
+      },
+      {
+        "step": 300,
+        "eng_bpb": 0.7885,
+        "stem_bpb": 1.7512
+      },
+      {
+        "step": 360,
+        "eng_bpb": 0.7819,
+        "stem_bpb": 1.7064
+      },
+      {
+        "step": 420,
+        "eng_bpb": 0.7806,
+        "stem_bpb": 1.6848
+      },
+      {
+        "step": 480,
+        "eng_bpb": 0.7739,
+        "stem_bpb": 1.6581
+      },
+      {
+        "step": 540,
+        "eng_bpb": 0.7715,
+        "stem_bpb": 1.6413
+      },
+      {
+        "step": 600,
+        "eng_bpb": 0.7689,
+        "stem_bpb": 1.633
+      }
+    ],
+    "stage3_sft": [
+      {
+        "step": 150,
+        "sft_loss": 2.16,
+        "eng_bpb": 0.8217,
+        "stem_bpb": 1.9346
+      },
+      {
+        "step": 300,
+        "sft_loss": 1.747,
+        "eng_bpb": 0.8226,
+        "stem_bpb": 1.9294
+      },
+      {
+        "step": 450,
+        "sft_loss": 1.71,
+        "eng_bpb": 0.817,
+        "stem_bpb": 1.8783
+      },
+      {
+        "step": 600,
+        "sft_loss": 2.456,
+        "eng_bpb": 0.8109,
+        "stem_bpb": 1.8803
+      },
+      {
+        "step": 750,
+        "sft_loss": 2.052,
+        "eng_bpb": 0.8084,
+        "stem_bpb": 1.8487
+      },
+      {
+        "step": 900,
+        "sft_loss": 1.617,
+        "eng_bpb": 0.8052,
+        "stem_bpb": 1.8484
+      }
+    ]
+  },
+  "stages": {
+    "step0_random": {
+      "key": "step0_random",
+      "title": "Step 0 \u00b7 Random Noise",
+      "english_val": {
+        "bpb": 3.0541,
+        "nll": 8.4083,
+        "ppl": 4484.23
+      },
+      "stem_val": {
+        "bpb": 3.1456,
+        "nll": 8.4058,
+        "ppl": 4472.95
+      },
+      "sciq_mc_200": {
+        "acc_pct": 27.0,
+        "correct": 54,
+        "total": 200
+      },
+      "english_samples": [
+        {
+          "prompt": "Once upon a time, a little girl named Lily found a",
+          "output": "cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil car"
+        },
+        {
+          "prompt": "The happy dog ran across the green park and",
+          "output": "and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and"
+        },
+        {
+          "prompt": "One sunny morning, Tom and his mom went to",
+          "output": "to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to tosy"
+        }
+      ],
+      "stem_base_samples": [
+        {
+          "prompt": "Photosynthesis is the process plants use to",
+          "output": "to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to to toples"
+        },
+        {
+          "prompt": "Gravity is the force that pulls objects",
+          "output": "objects objects objects objects respiration respiration respiration respiration respiration respiration respiration respiration respiration respiration respiration respiration respiration respiration respiration respirat"
+        },
+        {
+          "prompt": "An atom is made of protons, neutrons, and",
+          "output": "and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and"
+        }
+      ],
+      "qa_samples": [
+        {
+          "domain": "english",
+          "question": "Tell me a very short story about a cat.",
+          "output": "grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grabbed grab"
+        },
+        {
+          "domain": "english",
+          "question": "What is the opposite of hot?",
+          "output": ""
+        },
+        {
+          "domain": "stem",
+          "question": "What is photosynthesis?",
+          "output": "ul ul ul ul ul ul ul ul ul ul ul ul ul ul ul ul ul ul ul ul ul ul cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil cartil "
+        },
+        {
+          "domain": "stem",
+          "question": "What is gravity?",
+          "output": ""
+        },
+        {
+          "domain": "stem",
+          "question": "What is an atom?",
+          "output": ""
+        },
+        {
+          "domain": "stem",
+          "question": "What is the boiling point of water?",
+          "output": ""
+        },
+        {
+          "domain": "stem",
+          "question": "What gas do plants release during photosynthesis?",
+          "output": ""
+        },
+        {
+          "domain": "stem",
+          "question": "What is the powerhouse of the cell?",
+          "output": ""
+        }
+      ],
+      "pca_embeddings": [
+        {
+          "word": "cat",
+          "group": "english",
+          "token_id": 770,
+          "x": -0.139,
+          "y": -0.332
+        },
+        {
+          "word": "dog",
+          "group": "english",
+          "token_id": 873,
+          "x": 0.28,
+          "y": 0.281
+        },
+        {
+          "word": "girl",
+          "group": "english",
+          "token_id": 385,
+          "x": 0.207,
+          "y": -0.268
+        },
+        {
+          "word": "boy",
+          "group": "english",
+          "token_id": 520,
+          "x": -0.227,
+          "y": -0.171
+        },
+        {
+          "word": "happy",
+          "group": "english",
+          "token_id": 366,
+          "x": -0.12,
+          "y": -0.094
+        },
+        {
+          "word": "sad",
+          "group": "english",
+          "token_id": 669,
+          "x": -0.88,
+          "y": 0.767
+        },
+        {
+          "word": "sun",
+          "group": "stem",
+          "token_id": 721,
+          "x": 0.289,
+          "y": -0.477
+        },
+        {
+          "word": "water",
+          "group": "stem",
+          "token_id": 471,
+          "x": -0.367,
+          "y": -0.615
+        },
+        {
+          "word": "plant",
+          "group": "stem",
+          "token_id": 761,
+          "x": -0.509,
+          "y": -0.176
+        },
+        {
+          "word": "earth",
+          "group": "stem",
+          "token_id": 1802,
+          "x": -0.029,
+          "y": -0.019
+        },
+        {
+          "word": "gravity",
+          "group": "stem",
+          "token_id": 2935,
+          "x": 0.399,
+          "y": -0.198
+        },
+        {
+          "word": "atom",
+          "group": "stem",
+          "token_id": 781,
+          "x": 0.778,
+          "y": 0.573
+        },
+        {
+          "word": "oxygen",
+          "group": "stem",
+          "token_id": 1097,
+          "x": 0.377,
+          "y": 0.127
+        },
+        {
+          "word": "energy",
+          "group": "stem",
+          "token_id": 578,
+          "x": -0.06,
+          "y": 0.602
+        }
+      ],
+      "layer0_w_slice_4x4": [
+        [
+          -0.0114,
+          0.015,
+          -0.0285,
+          -0.0032
+        ],
+        [
+          0.0212,
+          0.0126,
+          -0.0058,
+          -0.0209
+        ],
+        [
+          -0.0209,
+          -0.0104,
+          -0.0387,
+          -0.0031
+        ],
+        [
+          0.0203,
+          -0.0068,
+          0.0155,
+          -0.0261
+        ]
+      ],
+      "real_attention": {
+        "prompt": "Plants use sunlight to make",
+        "tokens": [
+          "P",
+          "l",
+          "ants",
+          " use",
+          " sunlight",
+          " to",
+          " make"
+        ],
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5089,
+            0.4911,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.3342,
+            0.3329,
+            0.3329,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.2563,
+            0.2591,
+            0.2444,
+            0.2402,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.1945,
+            0.2052,
+            0.1976,
+            0.2022,
+            0.2004,
+            0.0,
+            0.0
+          ],
+          [
+            0.1697,
+            0.1664,
+            0.1583,
+            0.1648,
+            0.1703,
+            0.1705,
+            0.0
+          ],
+          [
+            0.1466,
+            0.1474,
+            0.1321,
+            0.1363,
+            0.1443,
+            0.1445,
+            0.1488
+          ]
+        ]
+      }
+    },
+    "stage1_english": {
+      "key": "stage1_english",
+      "title": "Stage 1 \u00b7 English-Only Pretrain",
+      "english_val": {
+        "bpb": 0.732,
+        "nll": 2.0153,
+        "ppl": 7.5
+      },
+      "stem_val": {
+        "bpb": 2.8995,
+        "nll": 7.7481,
+        "ppl": 2317.13
+      },
+      "sciq_mc_200": {
+        "acc_pct": 24.0,
+        "correct": 48,
+        "total": 200
+      },
+      "english_samples": [
+        {
+          "prompt": "Once upon a time, a little girl named Lily found a",
+          "output": "big, red ball. She was so happy and wanted to play with it. But then, she saw a big, scary dog. The dog was scared and ran away. Lily's mom came and saw the dog."
+        },
+        {
+          "prompt": "The happy dog ran across the green park and",
+          "output": "played with the other dog. They had so much fun that they decided to play together again. They had so much fun that they decided to play together again soon. They had a great time and were happy to have a"
+        },
+        {
+          "prompt": "One sunny morning, Tom and his mom went to",
+          "output": "the park. They saw a big tree with lots of leaves. Tom wanted to climb the tree, but he was too small to reach the tree. He was very sad. He wanted to climb the tree, but he"
+        }
+      ],
+      "stem_base_samples": [
+        {
+          "prompt": "Photosynthesis is the process plants use to",
+          "output": "make the world happy."
+        },
+        {
+          "prompt": "Gravity is the force that pulls objects",
+          "output": "can be dangerous."
+        },
+        {
+          "prompt": "An atom is made of protons, neutrons, and",
+          "output": "you can play with it.\" Lily was so happy and thanked her mom. She said, \"Thank you, mommy! I love you!\""
+        }
+      ],
+      "qa_samples": [
+        {
+          "domain": "english",
+          "question": "Tell me a very short story about a cat.",
+          "output": "was so happy and he thanked the cat for helping him. The cat smiled and said, \"Thank you for helping me. I love you.\""
+        },
+        {
+          "domain": "english",
+          "question": "What is the opposite of hot?",
+          "output": "ing a lot of noise and it made the noise even more beautiful. The little girl smiled and said, \"I'm so happy to be able to explore the world!\""
+        },
+        {
+          "domain": "stem",
+          "question": "What is photosynthesis?",
+          "output": "?\" The little girl smiled and said, \"I'm so glad I could help.\" The little girl smiled and said, \"Thank you, little girl. I love you.\" The little girl smiled and said, \"You're welcome, little"
+        },
+        {
+          "domain": "stem",
+          "question": "What is gravity?",
+          "output": "?\" The little girl smiled and said, \"I'm so glad I could help.\" The little girl smiled and said, \"Thank you, little girl. I love you.\" The little girl smiled and said, \"You're welcome, little"
+        },
+        {
+          "domain": "stem",
+          "question": "What is an atom?",
+          "output": "ing the carpet, so it can be dangerous. The carpetle was very sad. It wanted to help the carpet, so it went to the store to buy some money. The carpet was very happy"
+        },
+        {
+          "domain": "stem",
+          "question": "What is the boiling point of water?",
+          "output": ", you can see it and see what is inside. It is a big, scary dog. It is scared and scared. It is a big dog. The dog is scared. The dog is scared. The dog is scared. The dog"
+        },
+        {
+          "domain": "stem",
+          "question": "What gas do plants release during photosynthesis?",
+          "output": ", she decided to take a closer look. She asked her mom if she could have it. Her mom said yes, so Lily went to the kitchen. She saw a big, red apple on the ground. She picked it up and put"
+        },
+        {
+          "domain": "stem",
+          "question": "What is the powerhouse of the cell?",
+          "output": "ing the people in the town were so happy and excited to see the people in the village. The people in the town were so happy to see the people who had been so kind to them. They all said goodbye to the people and the"
+        }
+      ],
+      "pca_embeddings": [
+        {
+          "word": "cat",
+          "group": "english",
+          "token_id": 770,
+          "x": -0.265,
+          "y": -0.14
+        },
+        {
+          "word": "dog",
+          "group": "english",
+          "token_id": 873,
+          "x": -0.27,
+          "y": -0.127
+        },
+        {
+          "word": "girl",
+          "group": "english",
+          "token_id": 385,
+          "x": -0.272,
+          "y": -0.17
+        },
+        {
+          "word": "boy",
+          "group": "english",
+          "token_id": 520,
+          "x": -0.277,
+          "y": -0.166
+        },
+        {
+          "word": "happy",
+          "group": "english",
+          "token_id": 366,
+          "x": -0.293,
+          "y": 0.143
+        },
+        {
+          "word": "sad",
+          "group": "english",
+          "token_id": 669,
+          "x": -0.249,
+          "y": 0.122
+        },
+        {
+          "word": "sun",
+          "group": "stem",
+          "token_id": 721,
+          "x": -0.285,
+          "y": 0.044
+        },
+        {
+          "word": "water",
+          "group": "stem",
+          "token_id": 471,
+          "x": -0.28,
+          "y": 0.103
+        },
+        {
+          "word": "plant",
+          "group": "stem",
+          "token_id": 761,
+          "x": -0.22,
+          "y": 0.029
+        },
+        {
+          "word": "earth",
+          "group": "stem",
+          "token_id": 1802,
+          "x": -0.112,
+          "y": 0.07
+        },
+        {
+          "word": "gravity",
+          "group": "stem",
+          "token_id": 2935,
+          "x": 0.876,
+          "y": -0.007
+        },
+        {
+          "word": "atom",
+          "group": "stem",
+          "token_id": 781,
+          "x": 0.877,
+          "y": -0.014
+        },
+        {
+          "word": "oxygen",
+          "group": "stem",
+          "token_id": 1097,
+          "x": 0.88,
+          "y": -0.006
+        },
+        {
+          "word": "energy",
+          "group": "stem",
+          "token_id": 578,
+          "x": -0.11,
+          "y": 0.117
+        }
+      ],
+      "layer0_w_slice_4x4": [
+        [
+          -0.0308,
+          0.0258,
+          -0.0242,
+          -0.0171
+        ],
+        [
+          0.0406,
+          0.0527,
+          -0.0139,
+          -0.0302
+        ],
+        [
+          -0.0385,
+          0.0444,
+          -0.016,
+          -0.0208
+        ],
+        [
+          0.041,
+          -0.0044,
+          0.0061,
+          -0.0721
+        ]
+      ],
+      "real_attention": {
+        "prompt": "Plants use sunlight to make",
+        "tokens": [
+          "P",
+          "l",
+          "ants",
+          " use",
+          " sunlight",
+          " to",
+          " make"
+        ],
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.6554,
+            0.3446,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.6007,
+            0.2504,
+            0.1489,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.2773,
+            0.1662,
+            0.2359,
+            0.3206,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.3674,
+            0.1558,
+            0.0757,
+            0.3047,
+            0.0965,
+            0.0,
+            0.0
+          ],
+          [
+            0.0879,
+            0.1226,
+            0.09,
+            0.2073,
+            0.3968,
+            0.0954,
+            0.0
+          ],
+          [
+            0.1332,
+            0.0817,
+            0.1252,
+            0.0709,
+            0.1862,
+            0.2762,
+            0.1265
+          ]
+        ]
+      }
+    },
+    "stage2a_stem_naive": {
+      "key": "stage2a_stem_naive",
+      "title": "Stage 2A \u00b7 Naive STEM (Forgets English!)",
+      "english_val": {
+        "bpb": 1.6661,
+        "nll": 4.5869,
+        "ppl": 98.19
+      },
+      "stem_val": {
+        "bpb": 1.4948,
+        "nll": 3.9946,
+        "ppl": 54.3
+      },
+      "sciq_mc_200": {
+        "acc_pct": 34.0,
+        "correct": 68,
+        "total": 200
+      },
+      "english_samples": [
+        {
+          "prompt": "Once upon a time, a little girl named Lily found a",
+          "output": "person with a person. The person whose is, a person, a person, a person, a person, a person, a person, a person, a person, a person, a person, a person,"
+        },
+        {
+          "prompt": "The happy dog ran across the green park and",
+          "output": "the hair. The hair is a hair-shaped hair. It is made of hair and hair. The hair is a hair. It is a hair-shaped hair. It is a hair-shaped hair"
+        },
+        {
+          "prompt": "One sunny morning, Tom and his mom went to",
+          "output": "learn more. In summary, What is the name for the first and longest? The answer is newborn."
+        }
+      ],
+      "stem_base_samples": [
+        {
+          "prompt": "Photosynthesis is the process plants use to",
+          "output": "make food, plants, and plants, plants, plants, plants, plants, and plants. In summary, What is the most common type of plants? The answer is plants."
+        },
+        {
+          "prompt": "Gravity is the force that pulls objects",
+          "output": "in the same direction. In summary, What is the force of the force that holds them upward? The answer is gravity."
+        },
+        {
+          "prompt": "An atom is made of protons, neutrons, and",
+          "output": "electrons. In summary, What is the term for the reaction of a given element? The answer is electron."
+        }
+      ],
+      "qa_samples": [
+        {
+          "domain": "english",
+          "question": "Tell me a very short story about a cat.",
+          "output": ", the cathode, and the cattle. In summary, What is the name of the cathode? The answer is cattle."
+        },
+        {
+          "domain": "english",
+          "question": "What is the opposite of hot?",
+          "output": "."
+        },
+        {
+          "domain": "stem",
+          "question": "What is photosynthesis?",
+          "output": "."
+        },
+        {
+          "domain": "stem",
+          "question": "What is gravity?",
+          "output": "."
+        },
+        {
+          "domain": "stem",
+          "question": "What is an atom?",
+          "output": "."
+        },
+        {
+          "domain": "stem",
+          "question": "What is the boiling point of water?",
+          "output": "is the boiling point."
+        },
+        {
+          "domain": "stem",
+          "question": "What gas do plants release during photosynthesis?",
+          "output": ". In summary, What is the term for a chemical reaction that is used to describe the energy of the cell? The answer is cell."
+        },
+        {
+          "domain": "stem",
+          "question": "What is the powerhouse of the cell?",
+          "output": ". In summary, What is the name of the cell? The answer is cell."
+        }
+      ],
+      "pca_embeddings": [
+        {
+          "word": "cat",
+          "group": "english",
+          "token_id": 770,
+          "x": -0.255,
+          "y": -0.071
+        },
+        {
+          "word": "dog",
+          "group": "english",
+          "token_id": 873,
+          "x": -0.272,
+          "y": 0.003
+        },
+        {
+          "word": "girl",
+          "group": "english",
+          "token_id": 385,
+          "x": -0.285,
+          "y": 0.007
+        },
+        {
+          "word": "boy",
+          "group": "english",
+          "token_id": 520,
+          "x": -0.286,
+          "y": -0.028
+        },
+        {
+          "word": "happy",
+          "group": "english",
+          "token_id": 366,
+          "x": -0.306,
+          "y": 0.451
+        },
+        {
+          "word": "sad",
+          "group": "english",
+          "token_id": 669,
+          "x": -0.272,
+          "y": 0.305
+        },
+        {
+          "word": "sun",
+          "group": "stem",
+          "token_id": 721,
+          "x": -0.277,
+          "y": -0.082
+        },
+        {
+          "word": "water",
+          "group": "stem",
+          "token_id": 471,
+          "x": -0.253,
+          "y": -0.209
+        },
+        {
+          "word": "plant",
+          "group": "stem",
+          "token_id": 761,
+          "x": -0.206,
+          "y": -0.153
+        },
+        {
+          "word": "earth",
+          "group": "stem",
+          "token_id": 1802,
+          "x": -0.117,
+          "y": -0.095
+        },
+        {
+          "word": "gravity",
+          "group": "stem",
+          "token_id": 2935,
+          "x": 0.864,
+          "y": 0.052
+        },
+        {
+          "word": "atom",
+          "group": "stem",
+          "token_id": 781,
+          "x": 0.877,
+          "y": 0.032
+        },
+        {
+          "word": "oxygen",
+          "group": "stem",
+          "token_id": 1097,
+          "x": 0.88,
+          "y": -0.014
+        },
+        {
+          "word": "energy",
+          "group": "stem",
+          "token_id": 578,
+          "x": -0.092,
+          "y": -0.199
+        }
+      ],
+      "layer0_w_slice_4x4": [
+        [
+          -0.0245,
+          0.0362,
+          -0.0237,
+          -0.0007
+        ],
+        [
+          0.0424,
+          0.0476,
+          -0.0134,
+          -0.038
+        ],
+        [
+          -0.0376,
+          0.0262,
+          -0.0147,
+          -0.0453
+        ],
+        [
+          0.0357,
+          -0.0005,
+          0.0077,
+          -0.0823
+        ]
+      ],
+      "real_attention": {
+        "prompt": "Plants use sunlight to make",
+        "tokens": [
+          "P",
+          "l",
+          "ants",
+          " use",
+          " sunlight",
+          " to",
+          " make"
+        ],
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5511,
+            0.4489,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.3965,
+            0.4591,
+            0.1444,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.1751,
+            0.207,
+            0.312,
+            0.3059,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.2058,
+            0.1847,
+            0.0855,
+            0.3049,
+            0.219,
+            0.0,
+            0.0
+          ],
+          [
+            0.071,
+            0.1267,
+            0.0289,
+            0.3048,
+            0.3365,
+            0.1321,
+            0.0
+          ],
+          [
+            0.0209,
+            0.0474,
+            0.0647,
+            0.1314,
+            0.3119,
+            0.2912,
+            0.1325
+          ]
+        ]
+      }
+    },
+    "stage2b_stem_clean": {
+      "key": "stage2b_stem_clean",
+      "title": "Stage 2B \u00b7 Clean English + STEM Base",
+      "english_val": {
+        "bpb": 0.7344,
+        "nll": 2.0219,
+        "ppl": 7.55
+      },
+      "stem_val": {
+        "bpb": 1.5914,
+        "nll": 4.2527,
+        "ppl": 70.3
+      },
+      "sciq_mc_200": {
+        "acc_pct": 27.5,
+        "correct": 55,
+        "total": 200
+      },
+      "english_samples": [
+        {
+          "prompt": "Once upon a time, a little girl named Lily found a",
+          "output": "big, red ball. She wanted to play with it, but her mom said no. Lily was sad, but her mom said they could have it. Lily was sad, but her mom said they could fix the ball"
+        },
+        {
+          "prompt": "The happy dog ran across the green park and",
+          "output": "played with the ball. The dog was so happy and it made the dog feel happy. The dog and the dog played together all day. They had so much fun that they had a great time playing together."
+        },
+        {
+          "prompt": "One sunny morning, Tom and his mom went to",
+          "output": "the park. Tom saw a big tree with lots of leaves. He wanted to climb the tree, but his mom said no. Tom was sad. He wanted to help his mom. He said, \"Mom, I"
+        }
+      ],
+      "stem_base_samples": [
+        {
+          "prompt": "Photosynthesis is the process plants use to",
+          "output": "make food. In summary, What is the name for the food that is used to make food? The answer is food."
+        },
+        {
+          "prompt": "Gravity is the force that pulls objects",
+          "output": ". In summary, What is the term for the force of the force of the force? The answer is force."
+        },
+        {
+          "prompt": "An atom is made of protons, neutrons, and",
+          "output": "the two atoms of the cell. In summary, What is the term for the cell? The answer is the cell."
+        }
+      ],
+      "qa_samples": [
+        {
+          "domain": "english",
+          "question": "Tell me a very short story about a cat.",
+          "output": ", the cat was very sad. The cat was still a bit scared, but he was still scared. He knew he had to do something to make him feel better. He ran to the cat and asked him what was wrong. The cat"
+        },
+        {
+          "domain": "english",
+          "question": "What is the opposite of hot?",
+          "output": "is the first time of the water in the water."
+        },
+        {
+          "domain": "stem",
+          "question": "What is photosynthesis?",
+          "output": "a."
+        },
+        {
+          "domain": "stem",
+          "question": "What is gravity?",
+          "output": "."
+        },
+        {
+          "domain": "stem",
+          "question": "What is an atom?",
+          "output": "."
+        },
+        {
+          "domain": "stem",
+          "question": "What is the boiling point of water?",
+          "output": "."
+        },
+        {
+          "domain": "stem",
+          "question": "What gas do plants release during photosynthesis?",
+          "output": ". In summary, What is the term for the energy of the energy of the energy of the energy of the energy? The answer is energy."
+        },
+        {
+          "domain": "stem",
+          "question": "What is the powerhouse of the cell?",
+          "output": "."
+        }
+      ],
+      "pca_embeddings": [
+        {
+          "word": "cat",
+          "group": "english",
+          "token_id": 770,
+          "x": -0.265,
+          "y": -0.143
+        },
+        {
+          "word": "dog",
+          "group": "english",
+          "token_id": 873,
+          "x": -0.267,
+          "y": -0.142
+        },
+        {
+          "word": "girl",
+          "group": "english",
+          "token_id": 385,
+          "x": -0.276,
+          "y": -0.148
+        },
+        {
+          "word": "boy",
+          "group": "english",
+          "token_id": 520,
+          "x": -0.28,
+          "y": -0.167
+        },
+        {
+          "word": "happy",
+          "group": "english",
+          "token_id": 366,
+          "x": -0.289,
+          "y": 0.075
+        },
+        {
+          "word": "sad",
+          "group": "english",
+          "token_id": 669,
+          "x": -0.25,
+          "y": 0.053
+        },
+        {
+          "word": "sun",
+          "group": "stem",
+          "token_id": 721,
+          "x": -0.284,
+          "y": 0.063
+        },
+        {
+          "word": "water",
+          "group": "stem",
+          "token_id": 471,
+          "x": -0.276,
+          "y": 0.142
+        },
+        {
+          "word": "plant",
+          "group": "stem",
+          "token_id": 761,
+          "x": -0.22,
+          "y": 0.043
+        },
+        {
+          "word": "earth",
+          "group": "stem",
+          "token_id": 1802,
+          "x": -0.116,
+          "y": 0.087
+        },
+        {
+          "word": "gravity",
+          "group": "stem",
+          "token_id": 2935,
+          "x": 0.873,
+          "y": -0.002
+        },
+        {
+          "word": "atom",
+          "group": "stem",
+          "token_id": 781,
+          "x": 0.878,
+          "y": -0.037
+        },
+        {
+          "word": "oxygen",
+          "group": "stem",
+          "token_id": 1097,
+          "x": 0.88,
+          "y": 0.001
+        },
+        {
+          "word": "energy",
+          "group": "stem",
+          "token_id": 578,
+          "x": -0.109,
+          "y": 0.174
+        }
+      ],
+      "layer0_w_slice_4x4": [
+        [
+          -0.0215,
+          0.0264,
+          -0.0258,
+          -0.0132
+        ],
+        [
+          0.0327,
+          0.0581,
+          -0.0073,
+          -0.0373
+        ],
+        [
+          -0.0388,
+          0.0478,
+          -0.0191,
+          -0.0347
+        ],
+        [
+          0.0506,
+          -0.0048,
+          0.0026,
+          -0.0674
+        ]
+      ],
+      "real_attention": {
+        "prompt": "Plants use sunlight to make",
+        "tokens": [
+          "P",
+          "l",
+          "ants",
+          " use",
+          " sunlight",
+          " to",
+          " make"
+        ],
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.6413,
+            0.3587,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5098,
+            0.26,
+            0.2303,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.252,
+            0.292,
+            0.2022,
+            0.2538,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.2488,
+            0.1319,
+            0.1159,
+            0.2534,
+            0.25,
+            0.0,
+            0.0
+          ],
+          [
+            0.0852,
+            0.0817,
+            0.065,
+            0.0961,
+            0.5113,
+            0.1606,
+            0.0
+          ],
+          [
+            0.0795,
+            0.0597,
+            0.1466,
+            0.037,
+            0.3269,
+            0.2558,
+            0.0945
+          ]
+        ]
+      }
+    },
+    "stage3_posttrain_sft": {
+      "key": "stage3_posttrain_sft",
+      "title": "Stage 3 \u00b7 Post-Trained Q&A Assistant",
+      "english_val": {
+        "bpb": 0.7609,
+        "nll": 2.0948,
+        "ppl": 8.12
+      },
+      "stem_val": {
+        "bpb": 1.7939,
+        "nll": 4.7936,
+        "ppl": 120.74
+      },
+      "sciq_mc_200": {
+        "acc_pct": 35.5,
+        "correct": 71,
+        "total": 200
+      },
+      "english_samples": [
+        {
+          "prompt": "Once upon a time, a little girl named Lily found a",
+          "output": "shiny red ball in the park. She wanted to play with it, but she didn't know how to play with it. Lily asked her mom, \"Can I play with the ball, please?\" Her mom said,"
+        },
+        {
+          "prompt": "The happy dog ran across the green park and",
+          "output": "started to play. They had so much fun playing together. The dog was so happy and they played together all day. The end."
+        },
+        {
+          "prompt": "One sunny morning, Tom and his mom went to",
+          "output": "the park. Tom saw a big tree with lots of leaves. He wanted to climb the tree, but he was too small. Tom asked his mom, \"Can I climb the tree, please?\" His mom said,"
+        }
+      ],
+      "stem_base_samples": [
+        {
+          "prompt": "Photosynthesis is the process plants use to",
+          "output": "turn sunlight, water, and carbon dioxide into sugar (food) and oxygen."
+        },
+        {
+          "prompt": "Gravity is the force that pulls objects",
+          "output": "downward and keeps planets orbiting the force."
+        },
+        {
+          "prompt": "An atom is made of protons, neutrons, and",
+          "output": "neutrons in a central nucleus."
+        }
+      ],
+      "qa_samples": [
+        {
+          "domain": "english",
+          "question": "Tell me a very short story about a cat.",
+          "output": "Once upon a time, a little orange cat chased a bright butterfly across the sunny garden, then curled up on the warm porch for a nap."
+        },
+        {
+          "domain": "english",
+          "question": "What is the opposite of hot?",
+          "output": "The opposite of hot is cold."
+        },
+        {
+          "domain": "stem",
+          "question": "What is photosynthesis?",
+          "output": "Photosynthesis is the process plants use to turn sunlight, water, and carbon dioxide into sugar (food) and oxygen."
+        },
+        {
+          "domain": "stem",
+          "question": "What is gravity?",
+          "output": "Gravity is the attractive force between objects with mass. Earth's gravity pulls objects downward and keeps planets orbiting the Sun."
+        },
+        {
+          "domain": "stem",
+          "question": "What is an atom?",
+          "output": "An atom is the basic building block of matter, made of protons and neutrons in a central nucleus with electrons orbiting around it."
+        },
+        {
+          "domain": "stem",
+          "question": "What is the boiling point of water?",
+          "output": "Pure water boils at 100 degrees Celsius (212 degrees Fahrenheit) at standard sea-level pressure."
+        },
+        {
+          "domain": "stem",
+          "question": "What gas do plants release during photosynthesis?",
+          "output": "Plants release oxygen gas into the air during photosynthesis."
+        },
+        {
+          "domain": "stem",
+          "question": "What is the powerhouse of the cell?",
+          "output": "Mitochondria are the powerhouses of the cell because they convert nutrients into cellular energy (ATP)."
+        }
+      ],
+      "pca_embeddings": [
+        {
+          "word": "cat",
+          "group": "english",
+          "token_id": 770,
+          "x": -0.264,
+          "y": -0.164
+        },
+        {
+          "word": "dog",
+          "group": "english",
+          "token_id": 873,
+          "x": -0.266,
+          "y": -0.16
+        },
+        {
+          "word": "girl",
+          "group": "english",
+          "token_id": 385,
+          "x": -0.276,
+          "y": -0.108
+        },
+        {
+          "word": "boy",
+          "group": "english",
+          "token_id": 520,
+          "x": -0.279,
+          "y": -0.133
+        },
+        {
+          "word": "happy",
+          "group": "english",
+          "token_id": 366,
+          "x": -0.285,
+          "y": 0.02
+        },
+        {
+          "word": "sad",
+          "group": "english",
+          "token_id": 669,
+          "x": -0.25,
+          "y": 0.015
+        },
+        {
+          "word": "sun",
+          "group": "stem",
+          "token_id": 721,
+          "x": -0.281,
+          "y": 0.06
+        },
+        {
+          "word": "water",
+          "group": "stem",
+          "token_id": 471,
+          "x": -0.278,
+          "y": 0.171
+        },
+        {
+          "word": "plant",
+          "group": "stem",
+          "token_id": 761,
+          "x": -0.221,
+          "y": 0.047
+        },
+        {
+          "word": "earth",
+          "group": "stem",
+          "token_id": 1802,
+          "x": -0.119,
+          "y": 0.086
+        },
+        {
+          "word": "gravity",
+          "group": "stem",
+          "token_id": 2935,
+          "x": 0.875,
+          "y": -0.008
+        },
+        {
+          "word": "atom",
+          "group": "stem",
+          "token_id": 781,
+          "x": 0.88,
+          "y": -0.043
+        },
+        {
+          "word": "oxygen",
+          "group": "stem",
+          "token_id": 1097,
+          "x": 0.878,
+          "y": 0.011
+        },
+        {
+          "word": "energy",
+          "group": "stem",
+          "token_id": 578,
+          "x": -0.113,
+          "y": 0.206
+        }
+      ],
+      "layer0_w_slice_4x4": [
+        [
+          -0.0252,
+          0.018,
+          -0.0263,
+          -0.0131
+        ],
+        [
+          0.0306,
+          0.0526,
+          -0.0076,
+          -0.0361
+        ],
+        [
+          -0.0347,
+          0.0483,
+          -0.0173,
+          -0.0331
+        ],
+        [
+          0.0521,
+          -0.0061,
+          -0.0011,
+          -0.0702
+        ]
+      ],
+      "real_attention": {
+        "prompt": "Plants use sunlight to make",
+        "tokens": [
+          "P",
+          "l",
+          "ants",
+          " use",
+          " sunlight",
+          " to",
+          " make"
+        ],
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.7042,
+            0.2958,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.6161,
+            0.2365,
+            0.1474,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.2399,
+            0.2322,
+            0.3327,
+            0.1951,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.2894,
+            0.1416,
+            0.0955,
+            0.3566,
+            0.117,
+            0.0,
+            0.0
+          ],
+          [
+            0.1788,
+            0.1043,
+            0.0819,
+            0.2038,
+            0.3369,
+            0.0943,
+            0.0
+          ],
+          [
+            0.0949,
+            0.0569,
+            0.1307,
+            0.0661,
+            0.2843,
+            0.2454,
+            0.1217
+          ]
+        ]
+      }
+    }
+  }
+}

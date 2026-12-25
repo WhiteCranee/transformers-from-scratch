@@ -1,0 +1,22 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Trained model weights (~61 MB each — published on GitHub Release v1.0.0
+# or regenerated locally via `python src/train_all_stages.py`)
+checkpoints/*.pt
+
+# Regenerable token bins & dataset caches (`python src/dataset.py` builds these cleanly)
+data/*.bin
+data/sft_train.jsonl
+data/sciq_test.jsonl
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
