@@ -174,33 +174,43 @@ Notice the key trick: neither job erases the conveyor belt. Each job simply **ad
 
 *Figure 2: Modern Pre-Norm 6-layer decoder (left), Causal Attention & SwiGLU sub-layers (center), and measured Logit Lens readout (right).*
 
-## 2. Plain-English Glossary of Every Word & Acronym
+## 2. Visual Acronym Guide — Part 1 (Vectors, Residual Stream, RMSNorm, Q/K/V & RoPE)
 
-AI papers love short acronyms. Here is what every single one in modern Transformers actually means in ordinary English:
+Every scary acronym below is just a simple picture. Look at each mini-diagram first, then skim the one-line analogy:
 
-- **Forward Pass:** Running input tokens from the bottom of the network to the top once to produce next-word probabilities, without changing any weights.
-- **Residual Stream / Residual Add (`x = x + Δ`):** The main vertical conveyor belt carrying a token's `384` numbers from Layer 0 to Layer 5. "Add" means each sub-layer adds its change (`Δ`) onto `x` instead of overwriting `x`.
-- **Pre-Norm & `RMSNorm` (Root Mean Square Normalization):** "Pre-Norm" means we normalize *before* Attention and *before* the MLP. `RMSNorm` divides a vector by its average magnitude (root-mean-square) so numbers stay in a steady range and do not blow up across layers.
-- **Self-Attention & `Q`, `K`, `V` (Query, Key, Value):** The sideways communication step. Every token turns its vector into three smaller vectors: **Query (`Q`)** asks *"What clues am I looking for?"*, **Key (`K`)** advertises *"What clues do I have?"*, and **Value (`V`)** holds *"The actual information I will share if we match."*
-- **Dot Product (`Q · K`):** Multiply two lists of numbers element by element and add the results up. A higher number means a token's **Query** strongly matches an earlier token's **Key**.
-- **Multi-Head Attention (`6 Heads`):** Splitting the `384` numbers into 6 parallel teams of 64 numbers each, so different heads can track different patterns at once (nearby grammar, subject words, science terms).
-- **`RoPE` (Rotary Position Embeddings):** Rotating pairs of numbers inside `Q` and `K` by an angle based on the word's position (`pos 0, 1, 2, ...`). Because a dot product depends only on the angle *difference*, the model automatically knows how many words apart two tokens sit.
-- **Causal Mask (`-∞`):** Setting every attention score for *future* words (words to the right) to negative infinity before Softmax so they receive `0.0%` weight. A token can only look backward, never peek ahead.
-- **Logits & `Softmax`:** **Logits** are raw unscaled scores (positive or negative numbers). **`Softmax`** converts any list of raw scores into clean positive probabilities between `0%` and `100%` that sum to `100%`.
-- **`MLP` (Multi-Layer Perceptron) / Feed-Forward Layer:** The per-word processing step after Attention. It expands each token's vector 4× wider (`384 → 1,536` numbers) to look up learned patterns stored in its weight matrices, then compresses it back (`1,536 → 384`).
-- **`SwiGLU` (Swish-Gated Linear Unit) & `SiLU` (Sigmoid Linear Unit):** The modern gated MLP used in current LLMs. It runs two parallel expansions (`W_gate` and `W_up`). **`SiLU`** acts like a smooth dimmer switch on `W_gate`: negative values get turned down near `0` (closed) while positive values pass through, multiplying `SiLU(W_gate) × W_up` to keep only relevant features.
-- **Tied Output Head (`Eᵀ`):** Reusing the exact same `4,096 × 384` embedding table from Lesson 0 in reverse at the top of Layer 5 to score every candidate next token.
-- **Logit Lens:** A diagnostic microscope where we run that final output head early (after Embed, Layer 0, Layer 1, ..., Layer 5) to see what the model's top guess would be if we stopped at that floor.
+![Figure 2d: Visual plain-English guide to Lesson 1 terms Part 1](../assets/figures/figure2d_acronyms_part1.png)
 
-## 3. Animated Walkthrough: Inside One Transformer Block (All 6 Steps)
+*Figure 2d: Visual guide to Vector & Forward Pass, Residual Stream (`x + Δ`), `RMSNorm`, `Q/K/V`, Dot Product & 6 Heads, and `RoPE`.*
 
-Watch all 6 steps happen in order inside a single layer — `RMSNorm` → `Q, K, V` → `RoPE` → `Causal Mask + Softmax` → `Residual Add` → `SwiGLU MLP` — paired with the exact one-line PyTorch code from [src/model.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/model.py):
+- **1. Vector (`d = 384`) & Forward Pass:** A token's list of `384` numbers riding an elevator bottom-to-top once to predict the next word (weights stay frozen).
+- **2. Residual Stream (`x = x + Δ`):** Adding sticky notes (`+ Δ`) onto a folder (`x`) instead of throwing the old folder away.
+- **3. `RMSNorm` (Root Mean Square Normalization) & Pre-Norm:** Auto-volume leveling applied *before* Attention and *before* MLP so numbers stay calm (`RMS = 1.0`) and never blow up.
+- **4. `Q`, `K`, `V` (Query, Key, Value):** Like YouTube search — `Q` is what you type (`"make"` searching for clues), `K` is each earlier word's title (`"sunlight"` = match!), and `V` is the actual content copied back.
+- **5. Dot Product (`Q · K`) & Multi-Head (`6 Heads`):** Multiply pairs and add (`[2,1]·[3,2] = +8` = strong match), run across 6 parallel detective teams of 64 numbers each.
+- **6. `RoPE` (Rotary Position Embeddings):** Two clock hands rotated by word position (`pos 4` vs `pos 6`) — even as both spin forward, the angle gap (`dist = 2`) stays exact.
+
+## 3. Visual Acronym Guide — Part 2 (Causal Mask, Softmax, MLP, SwiGLU, Tied Head & Logit Lens)
+
+![Figure 2e: Visual plain-English guide to Lesson 1 terms Part 2](../assets/figures/figure2e_acronyms_part2.png)
+
+*Figure 2e: Visual guide to Causal Mask (`−∞`), Logits → `Softmax`, `MLP`, `SwiGLU` & `SiLU`, Tied Output Head (`Eᵀ`), and Logit Lens.*
+
+- **7. Causal Mask (`−∞`):** Covering every word to the right with a sheet of paper (`−∞ → 0%` weight) so the model can only read backward and never cheat by peeking ahead.
+- **8. Logits → `Softmax` (`%`):** Turning messy raw judge scores (`+2.1, +1.9, −4.0`) into clean winning probabilities (`55%, 45%, 0.1%`) that always sum to `100%`.
+- **9. `MLP` (Multi-Layer Perceptron / Feed-Forward):** Each word sits at its own private desk (`384 → 1,536 → 384`) to look up learned patterns without talking to other words.
+- **10. `SwiGLU` (Swish-Gated Linear Unit) & `SiLU`:** A smart dimmer switch (`SiLU(W_gate) × W_up`) that turns negative irrelevant signals OFF (`~60%` closed near `0`) and lets relevant facts shine through (`~40%` ON).
+- **11. Tied Output Head (`Eᵀ`):** Reusing the exact same `4,096 × 384` dictionary from Lesson 0 in reverse at the top of Layer 5 to score every candidate next word.
+- **12. Logit Lens:** Opening the oven door on Floors 0, 2, and 5 (applying `Eᵀ` early) to peek at what the model's current top guess is at each depth.
+
+## 4. Animated Walkthrough: Watch All 6 Steps Move Inside One Block
+
+Watch all 6 steps animate in order — `RMSNorm` → `Q, K, V` → `RoPE` → `Causal Mask + Softmax` → `Residual Add` → `SwiGLU MLP` — paired with the exact one-line PyTorch code from [src/model.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/model.py):
 
 ![Figure 2c: Plain-English 6-step walkthrough of every operation inside one Transformer block](../assets/figures/lesson1_attention_and_swiglu.gif)
 
 *Figure 2c: Plain-English 6-step walkthrough of every operation and acronym inside one modern Transformer block (`src/render_lesson1_gifs.py`, `src/model.py`).*
 
-## 4. Animated Trace: Watch One Real Sentence Climb All 6 Layers
+## 5. Animated Trace: Watch One Real Sentence Climb All 6 Layers
 
 Now watch our trained `15.73M` Stage 2B model process `"Plants use sunlight to make ___"` floor by floor from bottom to top:
 
@@ -215,7 +225,7 @@ Now watch our trained `15.73M` Stage 2B model process `"Plants use sunlight to m
 
 *Figure 2b: Real 6-layer forward pass on `"Plants use sunlight to make ___"` showing live attention arcs, residual update sizes, and Logit Lens predictions.*
 
-## 5. Hands-On PowerShell Lab 1: Verify Every Equation & Trace All 6 Layers
+## 6. Hands-On PowerShell Lab 1: Verify Every Equation & Trace All 6 Layers
 
 Run [src/trace_forward_pass.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/trace_forward_pass.py) inside your `transformer-lab` folder from Lesson 0. Part 1 checks `RMSNorm`, `RoPE`, `Causal Mask`, `Softmax`, `Residual Add`, and `SwiGLU` on tiny 4-number vectors you can verify by hand; Part 2 prints the real 6-layer trace:
 
@@ -302,6 +312,14 @@ python src/trace_forward_pass.py --prompt "Gravity pulls Earth around the"
 # Lesson 2: Pretraining From Scratch — How Next-Token Training Works
 
 *Running 1,600 training steps from random weights on an English-only dataset (~1.4 GB memory) and measuring held-out loss and outputs.*
+
+## 0. Visual Guide to Training Acronyms (Lessons 2–4)
+
+Before looking at any curves, here is what **Cross-Entropy Loss**, **BPB** (Bits-Per-Byte), **PPL** (Perplexity), **Gradient / AdamW**, **Catastrophic Forgetting**, **Replay + KL Anchor**, and **SFT `−100` Mask** mean visually:
+
+![Figure 6: Visual plain-English guide to training acronyms](../assets/figures/figure6_training_acronyms.png)
+
+*Figure 6: Visual plain-English guide to all training and post-training acronyms used across Lessons 2, 3, and 4 (`src/render_visual_acronyms.py`).*
 
 ## 1. How Pretraining Runs Step by Step
 

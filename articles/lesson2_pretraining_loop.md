@@ -4,6 +4,14 @@
 
 *Running 1,600 training steps from random weights on an English-only dataset (~1.4 GB memory) and measuring held-out loss and outputs.*
 
+## 0. Visual Guide to Training Acronyms (Lessons 2–4)
+
+Before looking at any curves, here is what **Cross-Entropy Loss**, **BPB** (Bits-Per-Byte), **PPL** (Perplexity), **Gradient / AdamW**, **Catastrophic Forgetting**, **Replay + KL Anchor**, and **SFT `−100` Mask** mean visually:
+
+![Figure 6: Visual plain-English guide to training acronyms](../assets/figures/figure6_training_acronyms.png)
+
+*Figure 6: Visual plain-English guide to all training and post-training acronyms used across Lessons 2, 3, and 4 (`src/render_visual_acronyms.py`).*
+
 ## 1. How Pretraining Runs Step by Step
 
 At every training step, the loop runs four operations:
