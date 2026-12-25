@@ -27,18 +27,21 @@ from render_paper_figures import FIGURE_ITEMS, get_figure_data_uris, render_all_
 
 TEACHER_DIR = SRC_DIR.parent
 FIG_DIR = TEACHER_DIR / "assets" / "figures"
-GIF_ITEMS = {
-    "0": "embedding_3d_pretrain.gif",
-    "3": "embedding_3d_continual_stem.gif",
-}
+GIF_FILES = [
+    "embedding_3d_pretrain.gif",
+    "lesson1_attention_and_swiglu.gif",
+    "lesson1_forward_pass_flow.gif",
+    "embedding_3d_continual_stem.gif",
+]
 
 
 def get_gif_data_uris() -> dict[str, str]:
+    """Map each animated GIF filename (and legacy lesson keys) to an offline base64 data URI."""
     uris: dict[str, str] = {}
-    for k, fname in GIF_ITEMS.items():
+    for fname in GIF_FILES:
         p = FIG_DIR / fname
         if p.is_file():
-            uris[k] = "data:image/gif;base64," + base64.b64encode(p.read_bytes()).decode("ascii")
+            uris[fname] = "data:image/gif;base64," + base64.b64encode(p.read_bytes()).decode("ascii")
     return uris
 EXPORT_PATH = TEACHER_DIR / "export" / "teacher_studio_data.json"
 XRAY_PATH = TEACHER_DIR / "export" / "teacher_xray_data.json"
@@ -55,8 +58,13 @@ LESSON_META = [
         "cover": "lesson0_cover.png",
         "figure": "figure1_tokens_embeddings.png",
         "fig_caption": "Figure 1: ByteLevel BPE tokenization, embedding table lookup E[i], and measured 384-D embedding geometry.",
-        "gif": "embedding_3d_pretrain.gif",
-        "gif_caption": "Figure 1c: Real 3D unit-sphere PCA trajectory of 384-D embeddings during scratch pretraining (Step 0 to Step 1,600).",
+        "gifs": [
+            {
+                "file": "embedding_3d_pretrain.gif",
+                "label": "Animated 3D GIF · Pretraining Motion (Figure 1c)",
+                "caption": "Figure 1c: Real 3D unit-sphere PCA trajectory of 384-D embeddings during scratch pretraining (Step 0 to Step 1,600).",
+            },
+        ],
     },
     {
         "id": "1",
@@ -65,6 +73,18 @@ LESSON_META = [
         "cover": "lesson1_cover.png",
         "figure": "figure2_modern_transformer_arch.png",
         "fig_caption": "Figure 2: Modern Pre-Norm 6-layer decoder, Causal Attention & SwiGLU sub-layers, and measured Logit Lens readout.",
+        "gifs": [
+            {
+                "file": "lesson1_attention_and_swiglu.gif",
+                "label": "Animated GIF · 6-Step Acronym & Block Walkthrough (Figure 2c)",
+                "caption": "Figure 2c: Plain-English 6-step walkthrough of every operation and acronym inside one modern Transformer block.",
+            },
+            {
+                "file": "lesson1_forward_pass_flow.gif",
+                "label": "Animated GIF · 6-Layer Forward Pass Flow (Figure 2b)",
+                "caption": "Figure 2b: Real 6-layer forward pass on 'Plants use sunlight to make ___' showing live attention arcs and Logit Lens guesses.",
+            },
+        ],
     },
     {
         "id": "2",
@@ -73,6 +93,7 @@ LESSON_META = [
         "cover": "lesson2_cover.png",
         "figure": "figure3_pretraining_loop.png",
         "fig_caption": "Figure 3: Autoregressive pretraining loop, held-out English vs. STEM BPB curves, and relative weight movement.",
+        "gifs": [],
     },
     {
         "id": "3",
@@ -81,8 +102,13 @@ LESSON_META = [
         "cover": "lesson3_cover.png",
         "figure": "figure4_continual_replay_kl.png",
         "fig_caption": "Figure 4: Continual pretraining graphs, held-out BPB trajectories, and per-layer L2 weight drift.",
-        "gif": "embedding_3d_continual_stem.gif",
-        "gif_caption": "Figure 4c: Real 3D embedding displacement from Stage 1 during continual STEM + Replay & KL (Step 0 to Step 600).",
+        "gifs": [
+            {
+                "file": "embedding_3d_continual_stem.gif",
+                "label": "Animated 3D GIF · Stage 2B Replay + KL Displacement (Figure 4c)",
+                "caption": "Figure 4c: Real 3D embedding displacement from Stage 1 during continual STEM + Replay & KL (Step 0 to Step 600).",
+            },
+        ],
     },
     {
         "id": "4",
@@ -91,6 +117,7 @@ LESSON_META = [
         "cover": "lesson4_cover.png",
         "figure": "figure5_sft_completion_mask.png",
         "fig_caption": "Figure 5: Completion-only SFT masking, Base vs. SFT Logit Lens, and 5-stage evaluation summary.",
+        "gifs": [],
     },
 ]
 
@@ -275,47 +302,92 @@ python src/tokenizer_from_scratch.py --from-huggingface --vocab-size 1024 --save
 **Next:** [Lesson 1: Forward-Pass Mechanics](lesson1_six_layer_architecture.md)""",
         },
         "1": {
-            "title_kids": "Lesson 1: Inside One Forward Pass Across All 6 Transformer Layers",
+            "title_kids": "Lesson 1: Inside a Modern Transformer — Every Acronym & Step Explained Simply",
             "title_uni": "Lesson 1: Forward-Pass Mechanics — RMSNorm, RoPE Causal Attention, SwiGLU & Logit Lens",
             "kids": f"""![Lesson 1 Cover](../assets/covers/lesson1_cover.png)
 
-# Lesson 1: Inside One Forward Pass Across All 6 Transformer Layers
+# Lesson 1: Inside a Modern Transformer — Every Acronym & Step Explained Simply
 
-*Tracing the exact operations modern LLMs run today (`RMSNorm`, `RoPE Causal Attention`, `SwiGLU`, `Residual Add`) on a real {cfg['params_m']}M model.*
+*A plain-English, zero-mystery tour of what actually happens inside a 6-layer Transformer when it reads `"Plants use sunlight to make ___"` and predicts `"food"`.*
 
-## 1. Repeating One Block 6 Times (Logit Lens)
+## 1. The Big Picture: Just Two Jobs Repeated 6 Times
 
-A modern Transformer passes every token vector through a stack of identical Pre-Norm blocks (6 in this teaching model; 24–128 in larger models). Each block updates the vector by adding two changes: Attention and Feed-Forward MLP.
+At the end of Lesson 0, every token in `"Plants use sunlight to make"` has been converted into a list of `{cfg['d_model']}` decimal numbers (called a **vector**).
 
-Projecting the vector back to vocabulary probabilities after each layer on `"Plants use sunlight to make ___"` (Stage 2B):
+A modern Transformer passes those vectors up through a stack of identical **blocks** (6 blocks in our teaching model; 24 to 128 blocks in larger models). Think of the main wire running vertically through the stack as a **conveyor belt** (called the **residual stream**):
 
-- **Embed** → `" make"` (input token before any layer runs)
-- **Layer 0** → `" sure"` (short local pattern: `"make sure"`)
-- **Layer 1** → `"up"` (short local pattern: `"make up"`)
-- **Layer 2** → `" a"` (in this layer, Attention routes `32.7%` weight from `"sunlight"` and `14.7%` from `"Plants"` into `"make"`)
-- **Layers 3–4** → intermediate refinement
-- **Layer 5** → `" food"` (final output distribution)
+- **Job 1 — Talk Sideways to Earlier Words (Causal Self-Attention):** Each word looks backward at earlier words in the sentence and copies helpful clues onto its own vector (for example, `"make"` pulls context from `"sunlight"` and `"Plants"`).
+- **Job 2 — Process Each Word on Its Own (SwiGLU MLP):** Now that `"make"` carries those clues, it passes through learned weight tables independently (no talking to other words) to refine its vector toward the right next word.
+
+Notice the key trick: neither job erases the conveyor belt. Each job simply **adds** a small update (`x = x + update`) onto what was already there. After repeating those two jobs 6 times, a final scoring step compares the finished vector against all `{cfg['vocab_size']:,}` vocabulary words and outputs probabilities.
 
 ![Figure 2: Modern Pre-Norm 6-layer decoder architecture](../assets/figures/figure2_modern_transformer_arch.png)
 
 *Figure 2: Modern Pre-Norm 6-layer decoder (left), Causal Attention & SwiGLU sub-layers (center), and measured Logit Lens readout (right).*
 
-## 2. The Two Sub-Layers Inside Every Modern Block
+## 2. Plain-English Glossary of Every Word & Acronym
 
-**1. Causal Self-Attention with RoPE**
+AI papers love short acronyms. Here is what every single one in modern Transformers actually means in ordinary English:
 
-- Projects each vector into Query (`Q`), Key (`K`), and Value (`V`) across 6 parallel heads.
-- Applies Rotary Position Embeddings (`RoPE`) so dot products encode relative token distance.
-- Masks all future positions (upper-right triangle = `-infinity`) and computes weighted averages of earlier Value vectors.
+- **Forward Pass:** Running input tokens from the bottom of the network to the top once to produce next-word probabilities, without changing any weights.
+- **Residual Stream / Residual Add (`x = x + Δ`):** The main vertical conveyor belt carrying a token's `{cfg['d_model']}` numbers from Layer 0 to Layer 5. "Add" means each sub-layer adds its change (`Δ`) onto `x` instead of overwriting `x`.
+- **Pre-Norm & `RMSNorm` (Root Mean Square Normalization):** "Pre-Norm" means we normalize *before* Attention and *before* the MLP. `RMSNorm` divides a vector by its average magnitude (root-mean-square) so numbers stay in a steady range and do not blow up across layers.
+- **Self-Attention & `Q`, `K`, `V` (Query, Key, Value):** The sideways communication step. Every token turns its vector into three smaller vectors: **Query (`Q`)** asks *"What clues am I looking for?"*, **Key (`K`)** advertises *"What clues do I have?"*, and **Value (`V`)** holds *"The actual information I will share if we match."*
+- **Dot Product (`Q · K`):** Multiply two lists of numbers element by element and add the results up. A higher number means a token's **Query** strongly matches an earlier token's **Key**.
+- **Multi-Head Attention (`6 Heads`):** Splitting the `{cfg['d_model']}` numbers into 6 parallel teams of 64 numbers each, so different heads can track different patterns at once (nearby grammar, subject words, science terms).
+- **`RoPE` (Rotary Position Embeddings):** Rotating pairs of numbers inside `Q` and `K` by an angle based on the word's position (`pos 0, 1, 2, ...`). Because a dot product depends only on the angle *difference*, the model automatically knows how many words apart two tokens sit.
+- **Causal Mask (`-∞`):** Setting every attention score for *future* words (words to the right) to negative infinity before Softmax so they receive `0.0%` weight. A token can only look backward, never peek ahead.
+- **Logits & `Softmax`:** **Logits** are raw unscaled scores (positive or negative numbers). **`Softmax`** converts any list of raw scores into clean positive probabilities between `0%` and `100%` that sum to `100%`.
+- **`MLP` (Multi-Layer Perceptron) / Feed-Forward Layer:** The per-word processing step after Attention. It expands each token's vector 4× wider (`384 → 1,536` numbers) to look up learned patterns stored in its weight matrices, then compresses it back (`1,536 → 384`).
+- **`SwiGLU` (Swish-Gated Linear Unit) & `SiLU` (Sigmoid Linear Unit):** The modern gated MLP used in current LLMs. It runs two parallel expansions (`W_gate` and `W_up`). **`SiLU`** acts like a smooth dimmer switch on `W_gate`: negative values get turned down near `0` (closed) while positive values pass through, multiplying `SiLU(W_gate) × W_up` to keep only relevant features.
+- **Tied Output Head (`Eᵀ`):** Reusing the exact same `{cfg['vocab_size']:,} × {cfg['d_model']}` embedding table from Lesson 0 in reverse at the top of Layer 5 to score every candidate next token.
+- **Logit Lens:** A diagnostic microscope where we run that final output head early (after Embed, Layer 0, Layer 1, ..., Layer 5) to see what the model's top guess would be if we stopped at that floor.
 
-**2. SwiGLU Feed-Forward MLP**
+## 3. Animated Walkthrough: Inside One Transformer Block (All 6 Steps)
 
-- Runs two matrix multiplications (`W_gate` and `W_up`), applies `SiLU` to `W_gate`, multiplies them elementwise, and projects back with `W_down`.
-- Across Layers 0–5 in our trace, `34%–41%` of the 1,536 gate units are positive (`> 0`) for a given token while `~60%` stay near zero.
+Watch all 6 steps happen in order inside a single layer — `RMSNorm` → `Q, K, V` → `RoPE` → `Causal Mask + Softmax` → `Residual Add` → `SwiGLU MLP` — paired with the exact one-line PyTorch code from [src/model.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/model.py):
+
+![Figure 2c: Plain-English 6-step walkthrough of every operation inside one Transformer block](../assets/figures/lesson1_attention_and_swiglu.gif)
+
+*Figure 2c: Plain-English 6-step walkthrough of every operation and acronym inside one modern Transformer block (`src/render_lesson1_gifs.py`, `src/model.py`).*
+
+## 4. Animated Trace: Watch One Real Sentence Climb All 6 Layers
+
+Now watch our trained `15.73M` Stage 2B model process `"Plants use sunlight to make ___"` floor by floor from bottom to top:
+
+- **Embed (before Layer 0):** `" make"` has not seen any other word yet, so the Logit Lens just reads back `" make"` (`100%`).
+- **Layer 0:** Attention looks mostly next door at `" to"` (`31.5%`) and barely touches `" sunlight"` (`5.7%`). Top guess is generic English: `"make sure"` (`26.5%`) or `"make up"` (`22.4%`).
+- **Layer 1:** Attention begins reaching back to `" sunlight"` (`35.2%`), starting to pull science context sideways into `" make"`.
+- **Layer 2:** Attention fires strongly (`‖ΔAttn‖ = 9.46 > ‖ΔMLP‖ = 6.08`), combining `" sunlight"` (`32.7%`) and `"ants"` (`14.7%`) to move away from generic `"make up"`.
+- **Layers 3–4:** Attention keeps blending `" sunlight"` (`28.0%`, `23.6%`) while the SwiGLU MLP narrows the phrasing (`" a"`, `" the"`).
+- **Layer 5 (Final Floor):** Attention locks `38.4%` onto `" sunlight"` and the SwiGLU MLP fires hard (`‖ΔMLP‖ = 20.35`, with `40.8%` of its 1,536 gates open and `~59%` closed near zero), pushing `" food"` to `#1` (`12.1%`)!
+
+![Figure 2b: Real 6-layer forward pass on Plants use sunlight to make](../assets/figures/lesson1_forward_pass_flow.gif)
+
+*Figure 2b: Real 6-layer forward pass on `"Plants use sunlight to make ___"` showing live attention arcs, residual update sizes, and Logit Lens predictions.*
+
+## 5. Hands-On PowerShell Lab 1: Verify Every Equation & Trace All 6 Layers
+
+Run [src/trace_forward_pass.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/trace_forward_pass.py) inside your `transformer-lab` folder from Lesson 0. Part 1 checks `RMSNorm`, `RoPE`, `Causal Mask`, `Softmax`, `Residual Add`, and `SwiGLU` on tiny 4-number vectors you can verify by hand; Part 2 prints the real 6-layer trace:
+
+```powershell
+# Inside your transformer-lab folder from Lesson 0:
+.\\.venv\\Scripts\\Activate.ps1
+
+# 1. Verify every acronym on tiny 4-number vectors + print the real 6-layer trace
+python src/trace_forward_pass.py
+
+# 2. Optional: download the 5 pretrained checkpoints (v1.0.0) and trace ANY sentence live
+gh release download v1.0.0 -R WhiteCranee/transformers-from-scratch --dir checkpoints
+python src/trace_forward_pass.py --prompt "Gravity pulls Earth around the"
+```
+
+- **Read the full 6-layer model in 190 lines of PyTorch:** [src/model.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/model.py)
+- **Read & run Lab 1:** [src/trace_forward_pass.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/trace_forward_pass.py)
 
 ## Summary
 
-Every modern decoder-only Transformer repeats the same residual loop: `RMSNorm → RoPE Causal Attention → Add → RMSNorm → SwiGLU MLP → Add`.
+A modern Transformer is not magic — it is a clean loop repeated 6 times over a residual conveyor belt: **normalize (`RMSNorm`) → talk to earlier words (`RoPE` Causal Self-Attention with `Q, K, V` + `-∞` mask + `Softmax`) → add onto the belt → normalize (`RMSNorm`) → filter learned patterns (`SwiGLU` MLP with `SiLU` gate) → add onto the belt**.
 
 **Previous:** [Lesson 0: Tokens & Embeddings](lesson0_tokens_and_embeddings.md) · **Next:** [Lesson 2: Pretraining From Scratch](lesson2_pretraining_loop.md)""",
             "uni": f"""![Lesson 1 Cover](../assets/covers/lesson1_cover.png)
@@ -324,30 +396,45 @@ Every modern decoder-only Transformer repeats the same residual loop: `RMSNorm �
 
 *Layer-by-layer mechanistic telemetry from a {cfg['params_m']}M Pre-Norm decoder-only Transformer (6L, `d={cfg['d_model']}`, 6 heads, RoPE, SwiGLU).*
 
-## 1. Pre-Norm Residual Block Architecture (Standard in Modern LLMs)
+## 1. Pre-Norm Residual Block Architecture (`src/model.py`)
 
-Each layer `l ∈ {{0..5}}` applies two additive residual updates:
+Each layer `l ∈ {{0..5}}` applies two additive residual updates over `x ∈ R^(T × {cfg['d_model']})`:
 
-- `h_attn = x + W_o · Softmax((RoPE(Q) RoPE(K)^T) / sqrt(d_k) + M_causal) V`
-- `x_next = h_attn + W_down (SiLU(RMSNorm(h_attn) W_gate) * (RMSNorm(h_attn) W_up))`
+- **Causal Self-Attention with RoPE:** `h_attn = x + W_o · Softmax((RoPE(Q) RoPE(K)^T) / sqrt(d_k) + M_causal) V`
+- **SwiGLU Feed-Forward MLP:** `x_next = h_attn + W_down (SiLU(RMSNorm(h_attn) W_gate) * (RMSNorm(h_attn) W_up))`
+- **RMSNorm:** `RMSNorm(x) = x / sqrt(mean(x^2) + eps) * gamma`, applied pre-sublayer for gradient stability without mean-centering.
+- **RoPE:** 2D orthogonal rotation on `(2k, 2k+1)` head-dimension pairs by angle `m · theta_k`, making `RoPE(q_m) · RoPE(k_n)` depend strictly on relative offset `(m - n)`.
 
-## 2. Measured Layer Norms & Gate Sparsity (`"Plants use sunlight to make"`)
+![Figure 2c: Plain-English 6-step walkthrough of every operation inside one Transformer block](../assets/figures/lesson1_attention_and_swiglu.gif)
 
-Tracing `||Delta_Attn||`, `||Delta_MLP||`, and SwiGLU positive activation rate:
+*Figure 2c: Step-by-step decomposition of all 6 operations inside one modern Transformer block.*
 
-- **Layer 0:** `||MLP|| = 9.78` vs `||Attn|| = 0.87` (early token-level expansion).
-- **Layer 2:** `||Attn|| = 9.46 > ||MLP|| = 6.08`, placing `32.7%` head-averaged weight on `" sunlight"` and `14.7%` on `"Plants"`.
-- **Layer 5:** `||MLP|| = 20.35` (final projection toward output vocabulary coordinates).
-- Across all 6 layers, `34.0%–41.1%` of SwiGLU gate pre-activations exceed `0`.
+## 2. Measured Layer Norms, Attention Routing & Gate Sparsity (`"Plants use sunlight to make"`)
 
-## 3. Intermediate Logit Lens Readout
+Tracing `||Delta_Attn||`, `||Delta_MLP||`, head-averaged attention from `" make"`, and SwiGLU positive activation rate (`W_gate(h) > 0`):
 
-Applying `Softmax(E · RMSNorm(x_l))` at every depth yields:
-`Embed (' make', 100%) → L0 (' sure', 26.5%) → L1 ('up', 48.3%) → L2–L4 (' a', 25–36%) → L5 (' food', 12.1%)`.
+- **Layer 0:** `||MLP|| = 9.78` vs `||Attn|| = 0.87`; attention focuses locally on `" to"` (`31.5%`) and `" make"` (`19.3%`).
+- **Layer 1:** attention shifts `35.2%` onto `" sunlight"` (`||Attn|| = 2.62`, `||MLP|| = 8.97`).
+- **Layer 2:** `||Attn|| = 9.46 > ||MLP|| = 6.08`, routing `32.7%` weight from `" sunlight"` and `14.7%` from `"ants"`.
+- **Layer 5:** attention reaches `38.4%` on `" sunlight"` (`||Attn|| = 10.78`) and `||MLP|| = 20.35`, projecting the final state to `#1 ' food'` (`12.1%`).
+- Across all 6 layers, `34.0%–41.1%` of the `1,536` SwiGLU gate pre-activations exceed `0` while `~59%–66%` remain suppressed near `0`.
+
+## 3. Intermediate Logit Lens Readout & Runnable Lab
+
+Applying `Softmax(E · RMSNorm(x_l))` at every depth yields: `Embed (' make', 100%) → L0 (' sure', 26.5%) → L1 ('up', 48.3%) → L2–L4 (' a', 25–36%) → L5 (' food', 12.1%)`.
 
 ![Figure 2: Modern Pre-Norm 6-layer decoder architecture](../assets/figures/figure2_modern_transformer_arch.png)
 
 *Figure 2: Modern Pre-Norm 6-layer decoder (left), Causal Attention & SwiGLU sub-layers (center), and measured Logit Lens readout (right).*
+
+![Figure 2b: Real 6-layer forward pass on Plants use sunlight to make](../assets/figures/lesson1_forward_pass_flow.gif)
+
+*Figure 2b: Animated 6-layer forward pass showing real attention weights, update norms, and Logit Lens predictions (`src/trace_forward_pass.py`).*
+
+```powershell
+python src/trace_forward_pass.py
+python src/trace_forward_pass.py --prompt "Gravity pulls Earth around the"
+```
 
 **Previous:** [Lesson 0: Tokens & Embeddings](lesson0_tokens_and_embeddings.md) · **Next:** [Lesson 2: Scratch Pretraining](lesson2_pretraining_loop.md)""",
         },
@@ -845,11 +932,41 @@ python src/tokenizer_from_scratch.py --from-huggingface --vocab-size 1024 --save
       <div class="card col">
         <div class="cover-strip"><img id="l1-coverImg" alt="Lesson 1 cover" /></div>
         <div class="between">
-          <h2>Lesson 1: Modern 6-Layer Pre-Norm Architecture (<code>src/model.py</code>)</h2>
+          <h2>Lesson 1: Inside a Modern Transformer — Every Acronym Explained Simply</h2>
           <a id="l1-dlFig2" download="figure2_modern_transformer_arch.png" style="text-decoration:none;"><button type="button" class="btn-outline">Save Figure 2 PNG</button></a>
         </div>
-        <p>Current decoder-only LLMs repeat a Pre-Norm block (<code>RMSNorm → RoPE Causal Self-Attention → + → RMSNorm → SwiGLU Feed-Forward → +</code>) followed by <code>Final RMSNorm → Tied Linear Eᵀ → Softmax</code>:</p>
+        <p>Every Transformer layer repeats <strong>just two jobs</strong> on top of a vertical conveyor belt (the <strong>residual stream</strong>): <strong>(1) Causal Self-Attention</strong> lets words look backward and copy clues like <code>"sunlight"</code>, and <strong>(2) SwiGLU MLP</strong> processes each word's updated vector through learned weight tables. Neither step overwrites the vector — each simply adds an update (<code>x = x + Δ</code>).</p>
         <div class="paper-fig"><img id="l1-fig2Img" alt="Figure 2: Modern Pre-Norm 6-layer decoder architecture" /></div>
+      </div>
+
+      <div class="card col">
+        <h3><span class="fig-pill">Acronym Decoder</span>Plain-English Dictionary of Every Term in Lesson 1</h3>
+        <div class="grid2 small">
+          <div class="box"><strong>RMSNorm</strong> (Root Mean Square Normalization): Rescales a vector's 384 numbers by their average size before each sub-layer (<em>Pre-Norm</em>) so numbers stay steady across deep layers.</div>
+          <div class="box"><strong>Q, K, V</strong> (Query, Key, Value): Each word creates a <em>Query</em> ("what clue do I need?"), a <em>Key</em> ("what clue do I hold?"), and a <em>Value</em> ("info I share if matched").</div>
+          <div class="box"><strong>RoPE</strong> (Rotary Position Embeddings): Rotates pairs of numbers in Q &amp; K by word position so dot products automatically encode exact relative word distance.</div>
+          <div class="box"><strong>Causal Mask (−∞) &amp; Softmax</strong>: Stamps future words (upper-right) with <code>−∞</code> so they get <code>0%</code> weight (no peeking ahead!), then turns remaining scores into % summing to 100%.</div>
+          <div class="box"><strong>Residual Add (<code>x = x + Δ</code>)</strong>: Adds Attention's and MLP's updates directly onto the original vector instead of erasing it — a clean highway across all 6 layers.</div>
+          <div class="box"><strong>SwiGLU MLP &amp; SiLU</strong> (Swish-Gated Linear Unit): Expands <code>384 → 1,536</code> via two lanes (<code>W_gate</code> + <code>W_up</code>). <code>SiLU</code> acts like a dimmer switch keeping ~40% open and ~60% near zero.</div>
+        </div>
+      </div>
+
+      <div class="card col">
+        <div class="between">
+          <h3><span class="fig-pill">Animated · Fig. 2c</span>6-Step Walkthrough Inside One Block (Every Acronym Visualized)</h3>
+          <a id="l1-dlGifBlock" download="lesson1_attention_and_swiglu.gif" style="text-decoration:none;"><button type="button" class="btn-outline">Download Block GIF</button></a>
+        </div>
+        <p class="small muted" style="margin:0;">Watch RMSNorm, Q/K/V, RoPE, the real Layer 2 Causal Mask, Residual Add, and SwiGLU MLP animate in order with plain-English meanings and exact lines from <code>src/model.py</code>:</p>
+        <div class="paper-fig"><img id="l1-gifBlockImg" alt="Figure 2c: 6-step animated walkthrough of one Transformer block" /></div>
+      </div>
+
+      <div class="card col">
+        <div class="between">
+          <h3><span class="fig-pill">Animated · Fig. 2b</span>Watch One Real Sentence Climb All 6 Layers (Embed → L5)</h3>
+          <a id="l1-dlGifFlow" download="lesson1_forward_pass_flow.gif" style="text-decoration:none;"><button type="button" class="btn-outline">Download 6-Layer GIF</button></a>
+        </div>
+        <p class="small muted" style="margin:0;">Measured directly from our 15.73M Stage 2B checkpoint on <code>"Plants use sunlight to make ___"</code>: watch attention lock onto <code>"sunlight"</code> (5.7% → 38.4%) as the Logit Lens shifts from <code>"make"</code> → <code>"sure"</code> → <code>"a"</code> → <code>"food"</code>:</p>
+        <div class="paper-fig"><img id="l1-gifFlowImg" alt="Figure 2b: Animated 6-layer forward pass flow" /></div>
       </div>
 
       <div class="card col">
@@ -951,6 +1068,24 @@ python src/tokenizer_from_scratch.py --from-huggingface --vocab-size 1024 --save
         <div id="l1-uni" class="uni-box hidden">
           <strong>Block Equations:</strong> <code>h_attn = x + W_o · Softmax((RoPE(Q) RoPE(K)ᵀ)/√d_k + M_causal) V</code> and <code>x_next = h_attn + W_down(SiLU(RMSNorm(h_attn) W_gate) ⊙ (RMSNorm(h_attn) W_up))</code>.
         </div>
+      </div>
+
+      <div class="card col">
+        <div class="between">
+          <h3><span class="fig-pill">Hands-On Lab 1</span>Verify Every Acronym &amp; Trace All 6 Layers in PowerShell</h3>
+          <div class="row">
+            <a href="https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/trace_forward_pass.py" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button" class="btn-xs btn-primary">trace_forward_pass.py</button></a>
+            <a href="https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/model.py" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button" class="btn-xs btn-outline">model.py</button></a>
+          </div>
+        </div>
+        <p class="small muted" style="margin:0;">Run Lab 1 inside your <code>transformer-lab</code> folder to check every formula on tiny 4-number vectors and print the real 6-layer trace:</p>
+        <pre class="lab-pre"><code># Inside your transformer-lab folder from Lesson 0:
+.\.venv\Scripts\Activate.ps1
+python src/trace_forward_pass.py
+
+# Optional: download Release v1.0.0 checkpoints and trace any custom sentence live
+gh release download v1.0.0 -R WhiteCranee/transformers-from-scratch --dir checkpoints
+python src/trace_forward_pass.py --prompt "Gravity pulls Earth around the"</code></pre>
       </div>
     </section>
 
@@ -1166,11 +1301,15 @@ python src/tokenizer_from_scratch.py --from-huggingface --vocab-size 1024 --save
           if (im && FIGURE_URIS[k]) im.src = FIGURE_URIS[k];
           if (dl && FIGURE_URIS[k]) dl.href = FIGURE_URIS[k];
         });
-      [['l0-gifImg','l0-dlGif0','0'],['l3-gifImg','l3-dlGif3','3']]
-        .forEach(([imgId, dlId, k]) => {
+      [
+        ['l0-gifImg','l0-dlGif0','embedding_3d_pretrain.gif'],
+        ['l1-gifBlockImg','l1-dlGifBlock','lesson1_attention_and_swiglu.gif'],
+        ['l1-gifFlowImg','l1-dlGifFlow','lesson1_forward_pass_flow.gif'],
+        ['l3-gifImg','l3-dlGif3','embedding_3d_continual_stem.gif'],
+      ].forEach(([imgId, dlId, fname]) => {
           const im = document.getElementById(imgId), dl = document.getElementById(dlId);
-          if (im && GIF_URIS[k]) im.src = GIF_URIS[k];
-          if (dl && GIF_URIS[k]) dl.href = GIF_URIS[k];
+          if (im && GIF_URIS[fname]) im.src = GIF_URIS[fname];
+          if (dl && GIF_URIS[fname]) dl.href = GIF_URIS[fname];
         });
     }
 
@@ -1259,7 +1398,7 @@ python src/tokenizer_from_scratch.py --from-huggingface --vocab-size 1024 --save
           } else {
             const uri = src.includes('covers/')
               ? COVER_URIS[lessonId]
-              : (fname.endsWith('.gif') ? GIF_URIS[lessonId] : FIGURE_URIS[lessonId]);
+              : (fname.endsWith('.gif') ? GIF_URIS[fname] : FIGURE_URIS[lessonId]);
             if (uri) out.push(`<img src="${uri}" alt="${esc(alt)}" />`);
           }
           return;
@@ -1948,17 +2087,17 @@ python src/tokenizer_from_scratch.py --from-huggingface --vocab-size 1024 --save
       const meta = LESSON_META.find(m => m.id === st.l5Art) || LESSON_META[0];
       const md = ARTICLES[st.l5Art][st.uni ? 'uni' : 'kids'];
 
-      const gifCard = (meta.gif && GIF_URIS[meta.id]) ? `
+      const gifCards = (meta.gifs || []).filter(g => GIF_URIS[g.file]).map((g, gi) => `
         <div class="paper-fig" style="padding:12px; gap:8px; grid-column:1 / -1;">
           <div class="between">
-            <span class="small" style="font-weight:700;">3. Animated 3D Embedding GIF (Real Training Motion)</span>
-            <a href="${GIF_URIS[meta.id]}" download="${esc(meta.gif)}" style="text-decoration:none;">
-              <button type="button" class="btn-xs btn-primary">Download 3D GIF</button>
+            <span class="small" style="font-weight:700;">${3 + gi}. ${esc(g.label)}</span>
+            <a href="${GIF_URIS[g.file]}" download="${esc(g.file)}" style="text-decoration:none;">
+              <button type="button" class="btn-xs btn-primary">Download GIF</button>
             </a>
           </div>
-          <img src="${GIF_URIS[meta.id]}" alt="${esc(meta.gif_caption || meta.gif)}" />
-          <div class="small muted mono">assets/figures/${esc(meta.gif)}</div>
-        </div>` : '';
+          <img src="${GIF_URIS[g.file]}" alt="${esc(g.caption || g.file)}" />
+          <div class="small muted mono">assets/figures/${esc(g.file)}</div>
+        </div>`).join('');
 
       document.getElementById('l5-lessonAssets').innerHTML = `
         <div class="box col" style="padding:12px; gap:8px;">
@@ -1981,7 +2120,7 @@ python src/tokenizer_from_scratch.py --from-huggingface --vocab-size 1024 --save
           <img src="${FIGURE_URIS[meta.id] || ''}" alt="${esc(meta.fig_caption)}" />
           <div class="small muted mono">assets/figures/${esc(meta.figure)}</div>
         </div>
-        ${gifCard}
+        ${gifCards}
       `;
 
       document.getElementById('l5-previewBox').innerHTML = mdToHtml(md, meta.id, false);
@@ -2169,7 +2308,8 @@ def write_lesson_markdown_files(articles: dict) -> list[Path]:
         "| --- | --- | --- | --- | --- |",
     ]
     for m in LESSON_META:
-        gif_col = f"[`{m['gif']}`](../assets/figures/{m['gif']})" if m.get("gif") else "—"
+        gifs_list = m.get("gifs") or []
+        gif_col = " · ".join(f"[`{g['file']}`](../assets/figures/{g['file']})" for g in gifs_list) if gifs_list else "—"
         idx_lines.append(
             f"| **{m['short']}** | [{m['slug']}]({m['slug']}) | [`{m['cover']}`](../assets/covers/{m['cover']}) | [`{m['figure']}`](../assets/figures/{m['figure']}) | {gif_col} |"
         )
@@ -2237,20 +2377,20 @@ A neutral, open-source, step-by-step course and codebase teaching **how modern d
 | --- | --- | --- |
 | **1. Tokenizer Lab (From Scratch)** | [`src/tokenizer_from_scratch.py`](src/tokenizer_from_scratch.py) · [`data/sample_corpus.txt`](data/sample_corpus.txt) | 60-line pure-Python Byte-Level BPE + production `huggingface/tokenizers` CLI supporting custom `.txt` files, Hugging Face Hub streaming, and inspecting [`data/tokenizer.json`](data/tokenizer.json) |
 | **2. Dataset & Zero-Leak Split** | [`src/dataset.py`](src/dataset.py) | Builds pure-English (TinyStories, 0 STEM words) & STEM (`allenai/sciq` train, 0% held-out test overlap) splits and trains the `4,096`-token BPE tokenizer |
-| **3. 6-Layer Modern Transformer** | [`src/model.py`](src/model.py) | Clean PyTorch implementation of `TeacherGPT`: tied embeddings, `RMSNorm`, `RoPE`, causal multi-head attention, `SwiGLU` MLP, `forward_with_trace()`, and `generate()` |
+| **3. 6-Layer Modern Transformer & Lab 1** | [`src/model.py`](src/model.py) · [`src/trace_forward_pass.py`](src/trace_forward_pass.py) | Clean PyTorch implementation of `TeacherGPT` (`RMSNorm`, `RoPE`, causal attention, `SwiGLU`) + hands-on Lab 1 verifying every acronym on 4-number vectors and tracing all 6 layers |
 | **4. 5-Stage Training Pipeline** | [`src/train_all_stages.py`](src/train_all_stages.py) | Full Step 0 → Stage 1 (English) → Stage 2A (Isolated STEM) → Stage 2B (STEM + English Replay + KL Anchor) → Stage 3 (SFT) training & held-out SciQ-200 evaluation |
 | **5. Balanced SFT Post-Training** | [`src/polish_stage3_sft.py`](src/polish_stage3_sft.py) | Completion-only loss masking (`y_t = -100` on prompt tokens) + balanced explanatory STEM / SciQ / English Q&A mixture + `0.25×` replay |
 | **6. Compare All 5 Models Live** | [`src/chat_compare.py`](src/chat_compare.py) | CLI to prompt all 5 progressive checkpoints side by side on any English or STEM question |
 | **7. Internal Tensor X-Ray** | [`src/extract_xray_data.py`](src/extract_xray_data.py) | Extracts 6-layer Logit Lens, `6L × 6H` attention matrices, `384`-D cosine similarity matrices, and per-layer L2 weight drift |
-| **8. Paper Diagrams & 3D GIFs** | [`src/render_paper_figures.py`](src/render_paper_figures.py) · [`src/render_3d_embedding_gifs.py`](src/render_3d_embedding_gifs.py) | Renders all 5 Vaswani-style paper schematics and both real 3D embedding trajectory GIFs |
+| **8. Paper Diagrams & Animated GIFs** | [`src/render_paper_figures.py`](src/render_paper_figures.py) · [`src/render_lesson1_gifs.py`](src/render_lesson1_gifs.py) · [`src/render_3d_embedding_gifs.py`](src/render_3d_embedding_gifs.py) | Renders all 5 Vaswani-style paper schematics, both Lesson 1 forward-pass/acronym GIFs, and both real 3D embedding GIFs |
 | **9. Offline Course Builder** | [`src/build_web_and_articles.py`](src/build_web_and_articles.py) | Builds [`web/index.html`](web/index.html) (zero external CDNs) and every lesson Markdown file from measured JSON telemetry |
 
-## Read Lesson by Lesson (Inline Covers, Paper Figures & 3D Animated GIFs)
+## Read Lesson by Lesson (Inline Covers, Paper Figures & Animated GIFs)
 
-| Step | Lesson Markdown (With Inline Media) | Cover Art | Paper Figure | Animated 3D GIF |
+| Step | Lesson Markdown (With Inline Media) | Cover Art | Paper Figure | Animated GIFs |
 | --- | --- | --- | --- | --- |
 | **0** | [Lesson 0: Tokens & Embeddings](articles/lesson0_tokens_and_embeddings.md) | [`lesson0_cover.png`](assets/covers/lesson0_cover.png) | [`figure1_tokens_embeddings.png`](assets/figures/figure1_tokens_embeddings.png) | [`embedding_3d_pretrain.gif`](assets/figures/embedding_3d_pretrain.gif) |
-| **1** | [Lesson 1: 6-Layer Architecture](articles/lesson1_six_layer_architecture.md) | [`lesson1_cover.png`](assets/covers/lesson1_cover.png) | [`figure2_modern_transformer_arch.png`](assets/figures/figure2_modern_transformer_arch.png) | — |
+| **1** | [Lesson 1: 6-Layer Architecture](articles/lesson1_six_layer_architecture.md) | [`lesson1_cover.png`](assets/covers/lesson1_cover.png) | [`figure2_modern_transformer_arch.png`](assets/figures/figure2_modern_transformer_arch.png) | [`lesson1_attention_and_swiglu.gif`](assets/figures/lesson1_attention_and_swiglu.gif) · [`lesson1_forward_pass_flow.gif`](assets/figures/lesson1_forward_pass_flow.gif) |
 | **2** | [Lesson 2: Pretraining Loop](articles/lesson2_pretraining_loop.md) | [`lesson2_cover.png`](assets/covers/lesson2_cover.png) | [`figure3_pretraining_loop.png`](assets/figures/figure3_pretraining_loop.png) | — |
 | **3** | [Lesson 3: Continual STEM + Replay & KL](articles/lesson3_continual_replay_kl.md) | [`lesson3_cover.png`](assets/covers/lesson3_cover.png) | [`figure4_continual_replay_kl.png`](assets/figures/figure4_continual_replay_kl.png) | [`embedding_3d_continual_stem.gif`](assets/figures/embedding_3d_continual_stem.gif) |
 | **4** | [Lesson 4: Post-Training (SFT)](articles/lesson4_posttraining_sft.md) | [`lesson4_cover.png`](assets/covers/lesson4_cover.png) | [`figure5_sft_completion_mask.png`](assets/figures/figure5_sft_completion_mask.png) | — |

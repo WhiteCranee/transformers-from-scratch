@@ -16,20 +16,20 @@ A neutral, open-source, step-by-step course and codebase teaching **how modern d
 | --- | --- | --- |
 | **1. Tokenizer Lab (From Scratch)** | [`src/tokenizer_from_scratch.py`](src/tokenizer_from_scratch.py) · [`data/sample_corpus.txt`](data/sample_corpus.txt) | 60-line pure-Python Byte-Level BPE + production `huggingface/tokenizers` CLI supporting custom `.txt` files, Hugging Face Hub streaming, and inspecting [`data/tokenizer.json`](data/tokenizer.json) |
 | **2. Dataset & Zero-Leak Split** | [`src/dataset.py`](src/dataset.py) | Builds pure-English (TinyStories, 0 STEM words) & STEM (`allenai/sciq` train, 0% held-out test overlap) splits and trains the `4,096`-token BPE tokenizer |
-| **3. 6-Layer Modern Transformer** | [`src/model.py`](src/model.py) | Clean PyTorch implementation of `TeacherGPT`: tied embeddings, `RMSNorm`, `RoPE`, causal multi-head attention, `SwiGLU` MLP, `forward_with_trace()`, and `generate()` |
+| **3. 6-Layer Modern Transformer & Lab 1** | [`src/model.py`](src/model.py) · [`src/trace_forward_pass.py`](src/trace_forward_pass.py) | Clean PyTorch implementation of `TeacherGPT` (`RMSNorm`, `RoPE`, causal attention, `SwiGLU`) + hands-on Lab 1 verifying every acronym on 4-number vectors and tracing all 6 layers |
 | **4. 5-Stage Training Pipeline** | [`src/train_all_stages.py`](src/train_all_stages.py) | Full Step 0 → Stage 1 (English) → Stage 2A (Isolated STEM) → Stage 2B (STEM + English Replay + KL Anchor) → Stage 3 (SFT) training & held-out SciQ-200 evaluation |
 | **5. Balanced SFT Post-Training** | [`src/polish_stage3_sft.py`](src/polish_stage3_sft.py) | Completion-only loss masking (`y_t = -100` on prompt tokens) + balanced explanatory STEM / SciQ / English Q&A mixture + `0.25×` replay |
 | **6. Compare All 5 Models Live** | [`src/chat_compare.py`](src/chat_compare.py) | CLI to prompt all 5 progressive checkpoints side by side on any English or STEM question |
 | **7. Internal Tensor X-Ray** | [`src/extract_xray_data.py`](src/extract_xray_data.py) | Extracts 6-layer Logit Lens, `6L × 6H` attention matrices, `384`-D cosine similarity matrices, and per-layer L2 weight drift |
-| **8. Paper Diagrams & 3D GIFs** | [`src/render_paper_figures.py`](src/render_paper_figures.py) · [`src/render_3d_embedding_gifs.py`](src/render_3d_embedding_gifs.py) | Renders all 5 Vaswani-style paper schematics and both real 3D embedding trajectory GIFs |
+| **8. Paper Diagrams & Animated GIFs** | [`src/render_paper_figures.py`](src/render_paper_figures.py) · [`src/render_lesson1_gifs.py`](src/render_lesson1_gifs.py) · [`src/render_3d_embedding_gifs.py`](src/render_3d_embedding_gifs.py) | Renders all 5 Vaswani-style paper schematics, both Lesson 1 forward-pass/acronym GIFs, and both real 3D embedding GIFs |
 | **9. Offline Course Builder** | [`src/build_web_and_articles.py`](src/build_web_and_articles.py) | Builds [`web/index.html`](web/index.html) (zero external CDNs) and every lesson Markdown file from measured JSON telemetry |
 
-## Read Lesson by Lesson (Inline Covers, Paper Figures & 3D Animated GIFs)
+## Read Lesson by Lesson (Inline Covers, Paper Figures & Animated GIFs)
 
-| Step | Lesson Markdown (With Inline Media) | Cover Art | Paper Figure | Animated 3D GIF |
+| Step | Lesson Markdown (With Inline Media) | Cover Art | Paper Figure | Animated GIFs |
 | --- | --- | --- | --- | --- |
 | **0** | [Lesson 0: Tokens & Embeddings](articles/lesson0_tokens_and_embeddings.md) | [`lesson0_cover.png`](assets/covers/lesson0_cover.png) | [`figure1_tokens_embeddings.png`](assets/figures/figure1_tokens_embeddings.png) | [`embedding_3d_pretrain.gif`](assets/figures/embedding_3d_pretrain.gif) |
-| **1** | [Lesson 1: 6-Layer Architecture](articles/lesson1_six_layer_architecture.md) | [`lesson1_cover.png`](assets/covers/lesson1_cover.png) | [`figure2_modern_transformer_arch.png`](assets/figures/figure2_modern_transformer_arch.png) | — |
+| **1** | [Lesson 1: 6-Layer Architecture](articles/lesson1_six_layer_architecture.md) | [`lesson1_cover.png`](assets/covers/lesson1_cover.png) | [`figure2_modern_transformer_arch.png`](assets/figures/figure2_modern_transformer_arch.png) | [`lesson1_attention_and_swiglu.gif`](assets/figures/lesson1_attention_and_swiglu.gif) · [`lesson1_forward_pass_flow.gif`](assets/figures/lesson1_forward_pass_flow.gif) |
 | **2** | [Lesson 2: Pretraining Loop](articles/lesson2_pretraining_loop.md) | [`lesson2_cover.png`](assets/covers/lesson2_cover.png) | [`figure3_pretraining_loop.png`](assets/figures/figure3_pretraining_loop.png) | — |
 | **3** | [Lesson 3: Continual STEM + Replay & KL](articles/lesson3_continual_replay_kl.md) | [`lesson3_cover.png`](assets/covers/lesson3_cover.png) | [`figure4_continual_replay_kl.png`](assets/figures/figure4_continual_replay_kl.png) | [`embedding_3d_continual_stem.gif`](assets/figures/embedding_3d_continual_stem.gif) |
 | **4** | [Lesson 4: Post-Training (SFT)](articles/lesson4_posttraining_sft.md) | [`lesson4_cover.png`](assets/covers/lesson4_cover.png) | [`figure5_sft_completion_mask.png`](assets/figures/figure5_sft_completion_mask.png) | — |
