@@ -184,6 +184,46 @@ Projecting the unit-normalized `384`-D embedding vectors into a fixed 3D PCA coo
 
 *Figure 1c: Real 3D unit-sphere PCA trajectory of `384`-D embeddings during scratch pretraining (`Step 0` to `Step 1,600`, `src/render_3d_embedding_gifs.py`).*
 
+## 4. Hands-On PowerShell Lab: Build Your Own Tokenizer From Scratch
+
+Follow this step-by-step PowerShell lab from an empty folder to train and test your own Byte-Level BPE tokenizer using either the included text file or real datasets from Hugging Face.
+
+**Course Repository, Sample Text & Hugging Face Sources:**
+
+- **GitHub Repository (all code, lessons & figures):** [WhiteCranee/transformers-from-scratch](https://github.com/WhiteCranee/transformers-from-scratch)
+- **Tokenizer Lab Script (pure Python + production BPE):** [src/tokenizer_from_scratch.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/tokenizer_from_scratch.py)
+- **Ready-to-Edit Sample Text File (`.txt`):** [data/sample_corpus.txt](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/data/sample_corpus.txt)
+- **Trained 4,096-Token Vocabulary:** [data/tokenizer.json](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/data/tokenizer.json)
+- **Hugging Face Dataset — Topic A (English):** [roneneldan/TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories)
+- **Hugging Face Dataset — Topic B (STEM):** [allenai/sciq](https://huggingface.co/datasets/allenai/sciq)
+- **Hugging Face Tokenizers Library:** [huggingface.co/docs/tokenizers](https://huggingface.co/docs/tokenizers/index)
+
+**Step-by-Step PowerShell Commands (Start From `mkdir`):**
+
+```powershell
+# 1. Create a fresh lab directory and clone the course repository
+mkdir transformer-lab
+cd transformer-lab
+git clone https://github.com/WhiteCranee/transformers-from-scratch.git .
+
+# 2. Create a local Python environment and install dependencies
+python -m venv .venv
+.\\.venv\\Scripts\\Activate.ps1
+pip install -r requirements.txt
+
+# 3. Run Lab 0 on the included sample text file (pure-Python BPE + 4,096 vocab inspection)
+python src/tokenizer_from_scratch.py
+
+# 4. Drop in your own .txt file (or edit data/sample_corpus.txt) and train a custom tokenizer
+python src/tokenizer_from_scratch.py --text-file data/sample_corpus.txt --vocab-size 512 --save-out data/my_bpe.json
+
+# 5. Stream real English + STEM passages directly from Hugging Face and train live
+python src/tokenizer_from_scratch.py --from-huggingface --vocab-size 1024 --save-out data/hf_bpe.json
+
+# 6. Build the full zero-leak training corpus & 4,096-token vocabulary from Hugging Face
+python src/dataset.py
+```
+
 ## Summary
 
 Modern Transformers begin every forward pass with two operations: subword tokenization (`text → integer IDs`) and row lookup in an embedding table (`IDs → vectors`). During training, words used in similar contexts receive similar gradient updates and move closer together in vector space.
@@ -218,6 +258,19 @@ Each index `i` retrieves row `E[i]` in `R^{cfg['d_model']}` (initialized i.i.d. 
 ![Figure 1c: Real 3D unit-sphere PCA trajectory of 384-D embeddings during pretraining](../assets/figures/embedding_3d_pretrain.gif)
 
 *Figure 1c: Real 3D unit-sphere PCA trajectory of L2-normalized `384`-D embeddings (`e / ||e||`) across 25 snapshots from Step 0 to Step 1,600.*
+
+## 3. Reproducible Lab Setup (PowerShell + GitHub + Hugging Face)
+
+- **Repository & Lab Scripts:** [WhiteCranee/transformers-from-scratch](https://github.com/WhiteCranee/transformers-from-scratch) · [src/tokenizer_from_scratch.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/tokenizer_from_scratch.py) · [data/sample_corpus.txt](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/data/sample_corpus.txt) · [data/tokenizer.json](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/data/tokenizer.json)
+- **Hugging Face Sources:** [roneneldan/TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories) (English), [allenai/sciq](https://huggingface.co/datasets/allenai/sciq) (STEM), and [Hugging Face Tokenizers](https://huggingface.co/docs/tokenizers/index).
+
+```powershell
+mkdir transformer-lab; cd transformer-lab
+git clone https://github.com/WhiteCranee/transformers-from-scratch.git .
+python -m venv .venv; .\\.venv\\Scripts\\Activate.ps1; pip install -r requirements.txt
+python src/tokenizer_from_scratch.py --text-file data/sample_corpus.txt --vocab-size 512 --save-out data/my_bpe.json
+python src/tokenizer_from_scratch.py --from-huggingface --vocab-size 1024 --save-out data/hf_bpe.json
+```
 
 **Next:** [Lesson 1: Forward-Pass Mechanics](lesson1_six_layer_architecture.md)""",
         },
@@ -648,6 +701,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .art-preview h2 { font-size: 17px; margin: 16px 0 6px; }
     .art-preview ul, .art-preview ol { margin: 6px 0 10px; padding-left: 22px; }
     .art-preview img { max-width: 100%; border-radius: 10px; border: 1px solid #D1D5DB; margin: 10px 0; display: block; }
+    .art-preview pre, .lab-pre {
+      background: #F8FAFC; border: 1.2px solid #111827; border-radius: 9px;
+      padding: 12px 14px; overflow-x: auto; margin: 8px 0 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.3px; line-height: 1.52; color: #111827; white-space: pre;
+    }
+    .art-preview pre code, .lab-pre code { background: transparent; border: none; padding: 0; font-size: inherit; }
+    .art-preview a { color: #245BF1; font-weight: 600; text-decoration: underline; }
     .tag-good { color: #047857; font-weight: 700; }
     .tag-bad { color: #B91C1C; font-weight: 700; }
     .tag-warn { color: #B45309; font-weight: 700; }
@@ -744,6 +805,38 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div id="l0-uni" class="uni-box hidden">
           <strong>Formal Definition:</strong> ByteLevel BPE maps text to indices <code>i ∈ {0,…,4095}</code>, retrieving <code>e_i = E[i] ∈ ℝ^384</code>. Similarity is <code>cos(u, v) = (u·v)/(‖u‖‖v‖)</code>. In Stage 1, unvisited STEM rows (<code>atom</code>, <code>oxygen</code>) align at <code>cos = +0.992</code> under weight decay and negative unembedding gradients until STEM updates begin in Stage 2B.
         </div>
+      </div>
+
+      <div class="card col">
+        <div class="between">
+          <h3><span class="fig-pill">Hands-On Lab 0</span>PowerShell Setup (From <code>mkdir</code>) · GitHub &amp; Hugging Face</h3>
+          <div class="row">
+            <a href="https://github.com/WhiteCranee/transformers-from-scratch" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button" class="btn-xs btn-primary">GitHub Repo</button></a>
+            <a href="https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/tokenizer_from_scratch.py" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button" class="btn-xs btn-outline">tokenizer_from_scratch.py</button></a>
+            <a href="https://github.com/WhiteCranee/transformers-from-scratch/blob/main/data/sample_corpus.txt" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button" class="btn-xs btn-outline">sample_corpus.txt</button></a>
+            <a href="https://huggingface.co/datasets/roneneldan/TinyStories" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button" class="btn-xs btn-soft">HF: TinyStories</button></a>
+            <a href="https://huggingface.co/datasets/allenai/sciq" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button" class="btn-xs btn-soft">HF: SciQ</button></a>
+          </div>
+        </div>
+        <p class="small muted" style="margin:0;">Run the complete Lab 0 tokenizer pipeline in PowerShell using either the included text file (<code>data/sample_corpus.txt</code>), your own <code>.txt</code> file, or live Hugging Face datasets:</p>
+        <pre class="lab-pre"><code># 1. Create a fresh folder and clone the open-source course repo
+mkdir transformer-lab
+cd transformer-lab
+git clone https://github.com/WhiteCranee/transformers-from-scratch.git .
+
+# 2. Set up Python and install dependencies
+python -m venv .venv
+.\\.venv\\Scripts\\Activate.ps1
+pip install -r requirements.txt
+
+# 3. Run Lab 0 on the included sample text file (pure-Python BPE + 4,096 vocab)
+python src/tokenizer_from_scratch.py
+
+# 4. Train on your own .txt file (or edit data/sample_corpus.txt)
+python src/tokenizer_from_scratch.py --text-file data/sample_corpus.txt --vocab-size 512 --save-out data/my_bpe.json
+
+# 5. Or pull real English + STEM passages live from Hugging Face (TinyStories + SciQ)
+python src/tokenizer_from_scratch.py --from-huggingface --vocab-size 1024 --save-out data/hf_bpe.json</code></pre>
       </div>
     </section>
 
@@ -1127,13 +1220,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     // Minimal clean Markdown -> HTML converter (for both visual preview & rich X Articles paste!)
     function mdToHtml(md, lessonId, forClipboard) {
       const lines = md.split('\n');
-      let out = [], inUl = false, inOl = false;
+      let out = [], inUl = false, inOl = false, inCode = false, codeBuf = [];
       function closeLists() {
         if (inUl) { out.push('</ul>'); inUl = false; }
         if (inOl) { out.push('</ol>'); inOl = false; }
       }
       function inlineFmt(s) {
         return esc(s)
+          .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
           .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1')
           .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
           .replace(/\*([^*]+)\*/g, '<em>$1</em>')
@@ -1141,6 +1235,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
       lines.forEach(raw => {
         const line = raw.trim();
+        if (line.startsWith('```')) {
+          closeLists();
+          if (!inCode) {
+            inCode = true; codeBuf = [];
+          } else {
+            out.push(`<pre><code>${esc(codeBuf.join('\n'))}</code></pre>`);
+            inCode = false; codeBuf = [];
+          }
+          return;
+        }
+        if (inCode) { codeBuf.push(raw); return; }
         if (!line) { closeLists(); return; }
         const imgM = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
         if (imgM) {
@@ -1177,6 +1282,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         closeLists();
         out.push(`<p>${inlineFmt(line)}</p>`);
       });
+      if (inCode && codeBuf.length) out.push(`<pre><code>${esc(codeBuf.join('\n'))}</code></pre>`);
       closeLists();
       return out.join('\n');
     }
@@ -1184,7 +1290,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     function mdToPlainPaste(md) {
       return md
         .replace(/^!\[[^\]]*\]\([^)]*covers\/[^)]*\)\s*\n+/gm, '')
-        .replace(/^!\[[^\]]*\]\(([^)]+)\)$/gm, (_, p) => `[Drop image here: ${p.split('/').pop()}]`)
+        .replace(/^!\[[^\]]*\]\(([^)]+)\)$/gm, (_, p) => `[Drop ${p.endsWith('.gif') ? 'animated GIF' : 'image'} here: ${p.split('/').pop()}]`)
+        .replace(/^```[a-zA-Z0-9_-]*\s*$/gm, '')
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '$1 ($2)')
         .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1')
         .replace(/^#\s+/gm, '')
         .replace(/^##\s+/gm, '\n')
@@ -2119,6 +2227,7 @@ A neutral, open-source, step-by-step course and codebase teaching **how modern d
 
 - **Live Interactive Course (No Install):** [whitecranee.github.io/transformers-from-scratch](https://whitecranee.github.io/transformers-from-scratch/) (or open [`web/index.html`](web/index.html) offline in Chrome)
 - **Pretrained Checkpoints (All 5 Stages):** [GitHub Release v1.0.0](https://github.com/WhiteCranee/transformers-from-scratch/releases/tag/v1.0.0) · [checkpoints/README.md](checkpoints/README.md)
+- **Hugging Face Datasets & Tokenizers:** [roneneldan/TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories) (English) · [allenai/sciq](https://huggingface.co/datasets/allenai/sciq) (STEM) · [Hugging Face Tokenizers](https://huggingface.co/docs/tokenizers/index)
 
 ![Figure 2: Modern Pre-Norm 6-Layer Decoder Architecture](assets/figures/figure2_modern_transformer_arch.png)
 
@@ -2126,7 +2235,7 @@ A neutral, open-source, step-by-step course and codebase teaching **how modern d
 
 | Topic | Source File | What Students Learn |
 | --- | --- | --- |
-| **1. Tokenizer From Scratch** | [`src/tokenizer_from_scratch.py`](src/tokenizer_from_scratch.py) | 60-line pure-Python Byte-Level BPE (`count_adjacent_pairs`, `merge_pair`, `encode`/`decode`) + production `tokenizers` setup inspecting [`data/tokenizer.json`](data/tokenizer.json) |
+| **1. Tokenizer Lab (From Scratch)** | [`src/tokenizer_from_scratch.py`](src/tokenizer_from_scratch.py) · [`data/sample_corpus.txt`](data/sample_corpus.txt) | 60-line pure-Python Byte-Level BPE + production `huggingface/tokenizers` CLI supporting custom `.txt` files, Hugging Face Hub streaming, and inspecting [`data/tokenizer.json`](data/tokenizer.json) |
 | **2. Dataset & Zero-Leak Split** | [`src/dataset.py`](src/dataset.py) | Builds pure-English (TinyStories, 0 STEM words) & STEM (`allenai/sciq` train, 0% held-out test overlap) splits and trains the `4,096`-token BPE tokenizer |
 | **3. 6-Layer Modern Transformer** | [`src/model.py`](src/model.py) | Clean PyTorch implementation of `TeacherGPT`: tied embeddings, `RMSNorm`, `RoPE`, causal multi-head attention, `SwiGLU` MLP, `forward_with_trace()`, and `generate()` |
 | **4. 5-Stage Training Pipeline** | [`src/train_all_stages.py`](src/train_all_stages.py) | Full Step 0 → Stage 1 (English) → Stage 2A (Isolated STEM) → Stage 2B (STEM + English Replay + KL Anchor) → Stage 3 (SFT) training & held-out SciQ-200 evaluation |
@@ -2158,28 +2267,41 @@ Or read all 5 lessons in one page: [articles/x_articles_all_lessons.md](articles
 | **Stage 2B · STEM + Replay + KL** | **`{s2b['english_val']['bpb']:.3f}`** | **`{s2b['english_val']['ppl']:.2f}`** | `{s2b['stem_val']['bpb']:.3f}` | `{s2b['sciq_mc_200']['acc_pct']:.1f}%` | Mean layer drift `22.2%`; L2 Attn `32.7%` → `"sunlight"` |
 | **Stage 3 · Completion-Only SFT** | `{s3['english_val']['bpb']:.3f}` | `{s3['english_val']['ppl']:.1f}` | `{s3['stem_val']['bpb']:.3f}` | **`{s3['sciq_mc_200']['acc_pct']:.1f}%`** | Mean layer drift `18.5%`; L2–L5 Logit Lens `47.7% → 99.2%` |
 
-## Quickstart (macOS / Linux / Windows)
+## Hands-On PowerShell Lab (Start From `mkdir`)
 
-```bash
-# 1. Clone the repository and install dependencies
-git clone https://github.com/WhiteCranee/transformers-from-scratch.git
-cd transformers-from-scratch
+Follow every step from an empty directory on Windows PowerShell (works identically in bash/zsh with `source .venv/bin/activate`):
+
+```powershell
+# 1. Create a fresh lab folder and clone the repository
+mkdir transformer-lab
+cd transformer-lab
+git clone https://github.com/WhiteCranee/transformers-from-scratch.git .
+
+# 2. Create a local Python environment and install dependencies
+python -m venv .venv
+.\\.venv\\Scripts\\Activate.ps1
 pip install -r requirements.txt
 
-# 2. Run the pure-Python + ByteLevel BPE tokenizer tutorial (~2 seconds)
+# 3. Lab 0A — Run pure-Python BPE on data/sample_corpus.txt + inspect the 4,096-token vocab
 python src/tokenizer_from_scratch.py
 
-# 3. Download the 5 pretrained checkpoints (v1.0.0) and compare all 5 stages live
+# 4. Lab 0B — Train your own ByteLevel BPE on any .txt file (edit data/sample_corpus.txt or pass your own)
+python src/tokenizer_from_scratch.py --text-file data/sample_corpus.txt --vocab-size 512 --save-out data/my_bpe.json
+
+# 5. Lab 0C — Stream real texts directly from Hugging Face (TinyStories + SciQ) and train live
+python src/tokenizer_from_scratch.py --from-huggingface --vocab-size 1024 --save-out data/hf_bpe.json
+
+# 6. Download all 5 pretrained checkpoints (v1.0.0) and compare them live
 gh release download v1.0.0 -R WhiteCranee/transformers-from-scratch --dir checkpoints
 python src/chat_compare.py --qa "What is photosynthesis?"
 python src/chat_compare.py --interactive
 
-# 4. Or train all 5 checkpoints yourself from scratch (~1.4 GB memory)
+# 7. Or build the full Hugging Face datasets & train all 5 checkpoints yourself (~1.4 GB memory)
 python src/dataset.py
 python src/train_all_stages.py
 python src/polish_stage3_sft.py
 
-# 5. Regenerate paper figures, 3D embedding GIFs, Markdown articles, and offline course
+# 8. Regenerate paper figures, 3D embedding GIFs, Markdown lessons, and offline course
 python src/render_3d_embedding_gifs.py
 python src/build_web_and_articles.py
 ```

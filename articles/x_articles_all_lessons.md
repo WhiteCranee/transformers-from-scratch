@@ -53,6 +53,46 @@ Projecting the unit-normalized `384`-D embedding vectors into a fixed 3D PCA coo
 
 *Figure 1c: Real 3D unit-sphere PCA trajectory of `384`-D embeddings during scratch pretraining (`Step 0` to `Step 1,600`, `src/render_3d_embedding_gifs.py`).*
 
+## 4. Hands-On PowerShell Lab: Build Your Own Tokenizer From Scratch
+
+Follow this step-by-step PowerShell lab from an empty folder to train and test your own Byte-Level BPE tokenizer using either the included text file or real datasets from Hugging Face.
+
+**Course Repository, Sample Text & Hugging Face Sources:**
+
+- **GitHub Repository (all code, lessons & figures):** [WhiteCranee/transformers-from-scratch](https://github.com/WhiteCranee/transformers-from-scratch)
+- **Tokenizer Lab Script (pure Python + production BPE):** [src/tokenizer_from_scratch.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/tokenizer_from_scratch.py)
+- **Ready-to-Edit Sample Text File (`.txt`):** [data/sample_corpus.txt](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/data/sample_corpus.txt)
+- **Trained 4,096-Token Vocabulary:** [data/tokenizer.json](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/data/tokenizer.json)
+- **Hugging Face Dataset — Topic A (English):** [roneneldan/TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories)
+- **Hugging Face Dataset — Topic B (STEM):** [allenai/sciq](https://huggingface.co/datasets/allenai/sciq)
+- **Hugging Face Tokenizers Library:** [huggingface.co/docs/tokenizers](https://huggingface.co/docs/tokenizers/index)
+
+**Step-by-Step PowerShell Commands (Start From `mkdir`):**
+
+```powershell
+# 1. Create a fresh lab directory and clone the course repository
+mkdir transformer-lab
+cd transformer-lab
+git clone https://github.com/WhiteCranee/transformers-from-scratch.git .
+
+# 2. Create a local Python environment and install dependencies
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# 3. Run Lab 0 on the included sample text file (pure-Python BPE + 4,096 vocab inspection)
+python src/tokenizer_from_scratch.py
+
+# 4. Drop in your own .txt file (or edit data/sample_corpus.txt) and train a custom tokenizer
+python src/tokenizer_from_scratch.py --text-file data/sample_corpus.txt --vocab-size 512 --save-out data/my_bpe.json
+
+# 5. Stream real English + STEM passages directly from Hugging Face and train live
+python src/tokenizer_from_scratch.py --from-huggingface --vocab-size 1024 --save-out data/hf_bpe.json
+
+# 6. Build the full zero-leak training corpus & 4,096-token vocabulary from Hugging Face
+python src/dataset.py
+```
+
 ## Summary
 
 Modern Transformers begin every forward pass with two operations: subword tokenization (`text → integer IDs`) and row lookup in an embedding table (`IDs → vectors`). During training, words used in similar contexts receive similar gradient updates and move closer together in vector space.
@@ -92,6 +132,19 @@ Each index `i` retrieves row `E[i]` in `R^384` (initialized i.i.d. `~ N(0, 0.02)
 ![Figure 1c: Real 3D unit-sphere PCA trajectory of 384-D embeddings during pretraining](../assets/figures/embedding_3d_pretrain.gif)
 
 *Figure 1c: Real 3D unit-sphere PCA trajectory of L2-normalized `384`-D embeddings (`e / ||e||`) across 25 snapshots from Step 0 to Step 1,600.*
+
+## 3. Reproducible Lab Setup (PowerShell + GitHub + Hugging Face)
+
+- **Repository & Lab Scripts:** [WhiteCranee/transformers-from-scratch](https://github.com/WhiteCranee/transformers-from-scratch) · [src/tokenizer_from_scratch.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/tokenizer_from_scratch.py) · [data/sample_corpus.txt](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/data/sample_corpus.txt) · [data/tokenizer.json](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/data/tokenizer.json)
+- **Hugging Face Sources:** [roneneldan/TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories) (English), [allenai/sciq](https://huggingface.co/datasets/allenai/sciq) (STEM), and [Hugging Face Tokenizers](https://huggingface.co/docs/tokenizers/index).
+
+```powershell
+mkdir transformer-lab; cd transformer-lab
+git clone https://github.com/WhiteCranee/transformers-from-scratch.git .
+python -m venv .venv; .\.venv\Scripts\Activate.ps1; pip install -r requirements.txt
+python src/tokenizer_from_scratch.py --text-file data/sample_corpus.txt --vocab-size 512 --save-out data/my_bpe.json
+python src/tokenizer_from_scratch.py --from-huggingface --vocab-size 1024 --save-out data/hf_bpe.json
+```
 
 **Next:** [Lesson 1: Forward-Pass Mechanics](lesson1_six_layer_architecture.md)
 

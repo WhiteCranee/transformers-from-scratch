@@ -6,6 +6,7 @@ A neutral, open-source, step-by-step course and codebase teaching **how modern d
 
 - **Live Interactive Course (No Install):** [whitecranee.github.io/transformers-from-scratch](https://whitecranee.github.io/transformers-from-scratch/) (or open [`web/index.html`](web/index.html) offline in Chrome)
 - **Pretrained Checkpoints (All 5 Stages):** [GitHub Release v1.0.0](https://github.com/WhiteCranee/transformers-from-scratch/releases/tag/v1.0.0) · [checkpoints/README.md](checkpoints/README.md)
+- **Hugging Face Datasets & Tokenizers:** [roneneldan/TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories) (English) · [allenai/sciq](https://huggingface.co/datasets/allenai/sciq) (STEM) · [Hugging Face Tokenizers](https://huggingface.co/docs/tokenizers/index)
 
 ![Figure 2: Modern Pre-Norm 6-Layer Decoder Architecture](assets/figures/figure2_modern_transformer_arch.png)
 
@@ -13,7 +14,7 @@ A neutral, open-source, step-by-step course and codebase teaching **how modern d
 
 | Topic | Source File | What Students Learn |
 | --- | --- | --- |
-| **1. Tokenizer From Scratch** | [`src/tokenizer_from_scratch.py`](src/tokenizer_from_scratch.py) | 60-line pure-Python Byte-Level BPE (`count_adjacent_pairs`, `merge_pair`, `encode`/`decode`) + production `tokenizers` setup inspecting [`data/tokenizer.json`](data/tokenizer.json) |
+| **1. Tokenizer Lab (From Scratch)** | [`src/tokenizer_from_scratch.py`](src/tokenizer_from_scratch.py) · [`data/sample_corpus.txt`](data/sample_corpus.txt) | 60-line pure-Python Byte-Level BPE + production `huggingface/tokenizers` CLI supporting custom `.txt` files, Hugging Face Hub streaming, and inspecting [`data/tokenizer.json`](data/tokenizer.json) |
 | **2. Dataset & Zero-Leak Split** | [`src/dataset.py`](src/dataset.py) | Builds pure-English (TinyStories, 0 STEM words) & STEM (`allenai/sciq` train, 0% held-out test overlap) splits and trains the `4,096`-token BPE tokenizer |
 | **3. 6-Layer Modern Transformer** | [`src/model.py`](src/model.py) | Clean PyTorch implementation of `TeacherGPT`: tied embeddings, `RMSNorm`, `RoPE`, causal multi-head attention, `SwiGLU` MLP, `forward_with_trace()`, and `generate()` |
 | **4. 5-Stage Training Pipeline** | [`src/train_all_stages.py`](src/train_all_stages.py) | Full Step 0 → Stage 1 (English) → Stage 2A (Isolated STEM) → Stage 2B (STEM + English Replay + KL Anchor) → Stage 3 (SFT) training & held-out SciQ-200 evaluation |
@@ -45,28 +46,41 @@ Or read all 5 lessons in one page: [articles/x_articles_all_lessons.md](articles
 | **Stage 2B · STEM + Replay + KL** | **`0.734`** | **`7.55`** | `1.591` | `27.5%` | Mean layer drift `22.2%`; L2 Attn `32.7%` → `"sunlight"` |
 | **Stage 3 · Completion-Only SFT** | `0.761` | `8.1` | `1.794` | **`35.5%`** | Mean layer drift `18.5%`; L2–L5 Logit Lens `47.7% → 99.2%` |
 
-## Quickstart (macOS / Linux / Windows)
+## Hands-On PowerShell Lab (Start From `mkdir`)
 
-```bash
-# 1. Clone the repository and install dependencies
-git clone https://github.com/WhiteCranee/transformers-from-scratch.git
-cd transformers-from-scratch
+Follow every step from an empty directory on Windows PowerShell (works identically in bash/zsh with `source .venv/bin/activate`):
+
+```powershell
+# 1. Create a fresh lab folder and clone the repository
+mkdir transformer-lab
+cd transformer-lab
+git clone https://github.com/WhiteCranee/transformers-from-scratch.git .
+
+# 2. Create a local Python environment and install dependencies
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-# 2. Run the pure-Python + ByteLevel BPE tokenizer tutorial (~2 seconds)
+# 3. Lab 0A — Run pure-Python BPE on data/sample_corpus.txt + inspect the 4,096-token vocab
 python src/tokenizer_from_scratch.py
 
-# 3. Download the 5 pretrained checkpoints (v1.0.0) and compare all 5 stages live
+# 4. Lab 0B — Train your own ByteLevel BPE on any .txt file (edit data/sample_corpus.txt or pass your own)
+python src/tokenizer_from_scratch.py --text-file data/sample_corpus.txt --vocab-size 512 --save-out data/my_bpe.json
+
+# 5. Lab 0C — Stream real texts directly from Hugging Face (TinyStories + SciQ) and train live
+python src/tokenizer_from_scratch.py --from-huggingface --vocab-size 1024 --save-out data/hf_bpe.json
+
+# 6. Download all 5 pretrained checkpoints (v1.0.0) and compare them live
 gh release download v1.0.0 -R WhiteCranee/transformers-from-scratch --dir checkpoints
 python src/chat_compare.py --qa "What is photosynthesis?"
 python src/chat_compare.py --interactive
 
-# 4. Or train all 5 checkpoints yourself from scratch (~1.4 GB memory)
+# 7. Or build the full Hugging Face datasets & train all 5 checkpoints yourself (~1.4 GB memory)
 python src/dataset.py
 python src/train_all_stages.py
 python src/polish_stage3_sft.py
 
-# 5. Regenerate paper figures, 3D embedding GIFs, Markdown articles, and offline course
+# 8. Regenerate paper figures, 3D embedding GIFs, Markdown lessons, and offline course
 python src/render_3d_embedding_gifs.py
 python src/build_web_and_articles.py
 ```

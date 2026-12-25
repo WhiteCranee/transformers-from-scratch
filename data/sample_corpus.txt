@@ -1,0 +1,55 @@
+The cat sat on the warm mat near the sunny window.
+The dog ran across the green park to chase a bright red ball.
+A little girl named Lily walked with her mom along the quiet garden path.
+The boy smiled when his happy dog brought the red ball back to him.
+One sunny morning, the cat and the dog watched a small blue bird fly above the tall trees.
+After playing outside all afternoon, Lily felt tired and curled up with a storybook on the couch.
+The little bird built a neat nest in the oak tree beside the clear pond.
+Tom and his friend shared a basket of apples near the wooden bridge.
+When the gentle rain stopped, bright warm sunlight filled the valley again.
+The small fish swam smoothly through the cool water under the stone bridge.
+A friendly cat leaped onto the soft chair and purred softly in the afternoon sun.
+The happy girl and the excited boy laughed as they raced across the open meadow.
+On a calm evening, the family read stories together in the warm kitchen.
+The little dog waited patiently by the front door until his best friend came home.
+A curious bird landed on the garden fence and sang a clear morning song.
+
+Photosynthesis is the process plants use to turn sunlight, water, and carbon dioxide into glucose and oxygen.
+Plants absorb light energy through chlorophyll inside green leaves and release oxygen gas into the air.
+Gravity is the attractive force between objects with mass that pulls objects toward Earth and keeps planets orbiting the Sun.
+Earth orbits the Sun because gravitational attraction continuously bends Earth's forward motion into a curved path.
+An atom is the basic building block of matter, composed of protons and neutrons in a central nucleus with electrons orbiting around it.
+Protons carry a positive electric charge, electrons carry a negative electric charge, and neutrons carry no electric charge.
+Water boils at 100 degrees Celsius at standard sea-level atmospheric pressure and changes from liquid water into water vapor.
+Evaporation occurs when liquid water absorbs thermal energy and transitions into gas molecules in the atmosphere.
+Condensation occurs when water vapor cools and forms tiny liquid droplets that gather into clouds.
+Mitochondria convert chemical nutrients into usable cellular energy called ATP inside living cells.
+DNA stores hereditary genetic instructions inside living cells for growth, repair, and reproduction.
+The three common states of matter are solid, liquid, and gas, determined by particle spacing and thermal energy.
+Newton's second law of motion states that force equals mass multiplied by acceleration.
+A chemical reaction rearranges atoms between reacting substances to produce new molecules with distinct physical properties.
+Day and night on Earth are caused by the planet rotating once on its axis every twenty-four hours.
+
+Question: What is photosynthesis?
+Answer: Photosynthesis is the process plants use to convert sunlight, water, and carbon dioxide into sugar and oxygen.
+
+Question: What is gravity?
+Answer: Gravity is the attractive force between objects with mass that pulls objects downward and keeps planets in orbit around the Sun.
+
+Question: What is an atom?
+Answer: An atom is the fundamental unit of matter made of a nucleus of protons and neutrons surrounded by orbiting electrons.
+
+Question: What is the boiling point of water?
+Answer: Pure water boils at 100 degrees Celsius (212 degrees Fahrenheit) at standard sea-level pressure.
+
+Question: What gas do plants release during photosynthesis?
+Answer: Plants release oxygen gas into the atmosphere during photosynthesis.
+
+Question: Tell me a short story about a cat.
+Answer: Once upon a time, a curious cat chased a floating leaf across the warm garden and fell asleep on a sunny stone step.
+
+Question: What is the opposite of hot?
+Answer: The opposite of hot is cold.
+
+Question: What is the opposite of happy?
+Answer: The opposite of happy is sad.
