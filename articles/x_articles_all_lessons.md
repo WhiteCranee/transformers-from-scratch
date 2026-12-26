@@ -309,57 +309,73 @@ python src/trace_forward_pass.py --prompt "Gravity pulls Earth around the"
 
 ![Lesson 2 Cover](../assets/covers/lesson2_cover.png)
 
-# Lesson 2: Pretraining From Scratch — How Next-Token Training Works
+# Lesson 2: Pretraining From Scratch — How a Model Learns From Fill-in-the-Blank Quizzes
 
-*Running 1,600 training steps from random weights on an English-only dataset (~1.4 GB memory) and measuring held-out loss and outputs.*
+*Starting from pure random numbers (Step 0), we run 1,600 simple fill-in-the-blank training steps on everyday English stories (~1.4 GB memory) and watch coherent language emerge.*
 
-## 0. Visual Guide to Training Acronyms (Lessons 2–4)
+## 1. Visual Guide to Every Training Acronym (Lessons 2–4)
 
-Before looking at any curves, here is what **Cross-Entropy Loss**, **BPB** (Bits-Per-Byte), **PPL** (Perplexity), **Gradient / AdamW**, **Catastrophic Forgetting**, **Replay + KL Anchor**, and **SFT `−100` Mask** mean visually:
+Before looking at any curves, scan this 6-panel visual cheat sheet so **Cross-Entropy Loss**, **BPB**, **PPL**, **Gradient & AdamW**, **Catastrophic Forgetting**, **Replay + KL**, and **SFT `−100` Mask** make instant visual sense:
 
 ![Figure 6: Visual plain-English guide to training acronyms](../assets/figures/figure6_training_acronyms.png)
 
-*Figure 6: Visual plain-English guide to all training and post-training acronyms used across Lessons 2, 3, and 4 (`src/render_visual_acronyms.py`).*
+*Figure 6: Visual plain-English guide to every training and post-training acronym used across Lessons 2, 3, and 4 (`src/render_visual_acronyms.py`).*
 
-## 1. How Pretraining Runs Step by Step
+## 2. How Pretraining Actually Works (Giant Fill-in-the-Blank Quiz)
 
-At every training step, the loop runs four operations:
+At **Step 0**, all `15,733,632` weights inside our 6-layer Transformer are small random numbers — so it only outputs gibberish (`"cartil cartil cartil cartil cartil carti..."`).
 
-1. Take a batch of text sequences (`16` sequences of `256` tokens).
-2. Run the forward pass to predict the next token at every position.
-3. Compute cross-entropy loss (higher penalty when the model assigns low probability to the actual next token).
-4. Run backpropagation and an AdamW optimizer step with cosine learning-rate decay to update all `15,733,632` weights.
+To train it, we simply repeat **four steps 1,600 times** on 22,000 English stories from [roneneldan/TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories) (with every science word removed):
 
-## 2. Measured Results: Step 0 → Step 1,600 (English-Only Corpus)
+1. **Guess the next word (Forward Pass):** Feed `16` short stories (`256` tokens each) through all 6 layers and guess the next token at every position.
+2. **Score the surprise (Cross-Entropy Loss):** Compare every guess against the real next word in the story — guessing the true word at `90%` gives a tiny penalty (`0.11`), while guessing at `1%` gives a huge penalty (`4.61`).
+3. **Find which weights to nudge (Backprop / Gradient):** Calculus traces backward from the penalty to measure whether nudging each weight slightly up or down lowers the loss.
+4. **Take one small step downhill (AdamW Optimizer):** Nudge all `15,733,632` weights a tiny fraction downhill (controlled by the Learning Rate, `LR`).
 
-We trained on 22,000 English stories filtered to exclude STEM terms:
+![Figure 3c: Real 1,600-step scratch pretraining loop and BPB drop](../assets/figures/lesson2_pretraining_live.gif)
 
-- **Held-out English Perplexity:** `4484 → 7.5` (`BPB 3.0541 → 0.732`).
-- **Weight displacement (Step 0 → Stage 1):** Embeddings moved `386%`; Layers 0–5 averaged `116%`.
+*Figure 3c: Live 1,600-step scratch pretraining loop — English BPB drops from `3.05 → 0.73` while unseen STEM stays near `2.90`.*
 
-**Prompt:** `"Once upon a time, a little girl named Lily found a"`
+## 3. Reading the Real Scoreboard: Trained English vs. Unseen STEM
 
-- **Step 0** (top token `~0.1%`): `"cartil cartil cartil cartil cartil cartil cartil cartil..."`
-- **Stage 1** (top tokens: `" big"` `9.8%`, `" shiny"` `9.1%`, `" toy"` `3.0%`): `"big, red ball. She was so happy and wanted to play with it. But then, she saw a big, scary dog. The dog was scared "`
+After 1,600 fill-in-the-blank rounds on English stories alone:
+
+- **English Perplexity (`PPL` — how many words it's torn between):** plunges from **`4484`** (clueless) down to **`7.5`** (sharp)! English `BPB` (compression per letter, lower = better) drops `3.0541 → 0.732`.
+- **How much did the weights move?** Embeddings moved `386%` from Step 0, and Layers 0–5 averaged `116%`.
+- **On an unseen English story prompt (`"...a little girl named Lily found a"`):** Step 0 prints `"cartil cartil cartil cartil cartil carti..."`, while Stage 1 writes fluent English: `"big, red ball. She was so happy and wanted to play with it. But then, she saw a big, scary dog. The dog w"` (top guesses: `" big"` `9.8%`, `" shiny"` `9.1%`).
+- **On an unseen STEM prompt (`"Photosynthesis is the process plants use to"`):** Because science was excluded from Stage 1, STEM `BPB` stays stuck near `2.8995` (`SciQ-200 = 24.0%`, equal to random 4-way guessing) and Stage 1 answers in story style: `"make the world happy."`!
 
 ![Figure 3: Autoregressive pretraining loop and held-out BPB](../assets/figures/figure3_pretraining_loop.png)
 
-*Figure 3: Autoregressive pretraining loop (left), held-out English vs. STEM BPB curves (top right), and relative weight movement (bottom right).*
+*Figure 3: Static summary of the pretraining loop (left), held-out English vs. STEM BPB curves (top right), and relative weight movement (bottom right).*
 
-## 3. Testing Out-of-Domain Prompts (STEM Held Out)
+## 4. Hands-On PowerShell Lab 2: Watch Loss Drop Live on Your Machine
 
-Because STEM text was excluded from Stage 1, held-out STEM metrics remain near baseline:
+Run the 1-second Lab 2 mini-trainer first (zero GPU or downloads needed), then optionally run the full 5-stage dataset and trainer from [src/train_all_stages.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/train_all_stages.py):
 
-- **Held-out STEM BPB:** `3.1456 → 2.8995`
-- **Held-out SciQ-200 multiple-choice accuracy:** `24.0%` (4-choice baseline = `25%`).
-- `"Photosynthesis is the process plants use to"` → `"make the world happy."`
-- `"What is photosynthesis?"` → `"?" The little girl smiled and said, "I'm so glad I could help." The little girl smiled and said"`
+```powershell
+# Inside your transformer-lab folder from Lesson 0:
+.\.venv\Scripts\Activate.ps1
+
+# 1. Watch Forward -> Cross-Entropy -> Backprop -> AdamW lower loss live in <1 second
+python src/lab_training_demos.py --lesson 2
+
+# 2. Compare Step 0 (random) vs. Stage 1 (English pretrained) on any prompt (with v1.0.0 checkpoints)
+python src/chat_compare.py --prompt "Once upon a time, a little girl named Lily found a"
+
+# 3. Optional: download TinyStories + SciQ from Hugging Face and train all stages yourself
+python src/dataset.py
+python src/train_all_stages.py
+```
+
+- **Instant PyTorch Lab 2 code:** [src/lab_training_demos.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/lab_training_demos.py)
+- **Full 5-stage training script:** [src/train_all_stages.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/train_all_stages.py)
 
 ## Summary
 
-Next-token pretraining fits the model's probability distribution to the training corpus. On in-domain text, perplexity drops sharply; on unseen domains, completions follow the distribution learned from the training set.
+Pretraining is just a repeated next-word quiz: guess → measure surprise (Cross-Entropy) → nudge weights downhill (Backprop + AdamW). The model learns whatever patterns live in its training data — fluent English stories here, and zero science until we teach it STEM in Lesson 3.
 
-**Previous:** [Lesson 1: 6-Layer Architecture](lesson1_six_layer_architecture.md) · **Next:** [Lesson 3: Continual STEM With Replay + KL](lesson3_continual_replay_kl.md)
+**Previous:** [Lesson 1: Inside a Modern Transformer](lesson1_six_layer_architecture.md) · **Next:** [Lesson 3: Continual STEM + Replay & KL](lesson3_continual_replay_kl.md)
 
 
 <details>
@@ -374,7 +390,7 @@ Next-token pretraining fits the model's probability distribution to the training
 ## 1. Optimization Setup
 
 - **Objective:** Autoregressive negative log-likelihood `L = -(1/T) sum_t log p_theta(x_t | x_<t)`, reported in UTF-8 Bits-Per-Byte (`BPB = NLL / (ln 2 * bytes)`).
-- **Optimizer:** AdamW with warmup + cosine learning-rate schedule, `B=16`, `T=256`, BF16 mixed precision.
+- **Optimizer:** AdamW with warmup + cosine learning-rate schedule, `B=16`, `T=256`, BF16 mixed precision (`src/train_all_stages.py`).
 
 ## 2. Exact Held-Out Measurements (Step 0 → Stage 1)
 
@@ -383,6 +399,10 @@ Next-token pretraining fits the model's probability distribution to the training
 - **Official Held-Out SciQ-200 MC:** `24.0%` (4-option uniform baseline = `25.0%`).
 - **Relative L2 displacement `||W_1 - W_0|| / ||W_0||`:** Embedding = `386.4%`, Layers 0–5 mean = `116.1%`.
 
+![Figure 3c: Real 1,600-step scratch pretraining loop and BPB drop](../assets/figures/lesson2_pretraining_live.gif)
+
+*Figure 3c: Animated 1,600-step scratch pretraining loop and held-out BPB curves.*
+
 ![Figure 3: Autoregressive pretraining loop and held-out BPB](../assets/figures/figure3_pretraining_loop.png)
 
 *Figure 3: Autoregressive pretraining loop (left), held-out English vs. STEM BPB curves (top right), and relative weight movement (bottom right).*
@@ -390,6 +410,11 @@ Next-token pretraining fits the model's probability distribution to the training
 ## 3. Distribution Fit & Out-of-Domain Prior
 
 On `"Once upon a time, a little girl named Lily found a"`, top-token probability concentrates on story adjectives (`' big'` `9.8%`, `' shiny'` `9.1%`, `' toy'` `3.0%`). On the unseen STEM prefix `"Photosynthesis is the process plants use to"`, the model samples from its English story prior (`"make the world happy."`).
+
+```powershell
+python src/lab_training_demos.py --lesson 2
+python src/train_all_stages.py
+```
 
 **Previous:** [Lesson 1: Forward-Pass Mechanics](lesson1_six_layer_architecture.md) · **Next:** [Lesson 3: Continual Pretraining](lesson3_continual_replay_kl.md)
 
@@ -400,46 +425,57 @@ On `"Once upon a time, a little girl named Lily found a"`, top-token probability
 
 ![Lesson 3 Cover](../assets/covers/lesson3_cover.png)
 
-# Lesson 3: Continual Pretraining — Adding STEM With and Without Replay + KL
+# Lesson 3: Continual Pretraining — How to Teach Science Without Erasing English
 
-*Starting from the exact same Stage 1 checkpoint, we compare training on STEM alone versus mixing English replay with a KL anchor.*
+*Imagine cramming physics notes onto the same small whiteboard that already holds your English notes. Starting from identical Stage 1 weights, we run a head-to-head race to show why naive training erases old skills — and how Replay + a KL bungee cord fixes it.*
 
-## 1. Run 2A: Training on STEM Only (No Replay, No Anchor)
+## 1. The Head-to-Head Race: Isolated STEM (Run 2A) vs. Replay + KL (Run 2B)
 
-We take Stage 1 and run 450 steps using only 11,800 STEM passages:
+Both experiments start from the **exact same Stage 1 checkpoint** (fluent English, `PPL = 7.5`, zero science) and train on 11,800 science passages from [allenai/sciq](https://huggingface.co/datasets/allenai/sciq) (strictly excluding the held-out test set):
 
-- **Held-out STEM BPB:** drops from `2.8995 → 1.4948` (`SciQ-200`: `24.0% → 34.0%`).
-- **Held-out English Perplexity:** increases 13× (`7.5 → 98.2`, `BPB 0.732 → 1.6661`).
-- **Weight Drift:** Embeddings shift `35.6%` and Layers 0–5 shift `38.4%` from Stage 1.
-- On the English story prompt, the top probability shifts from `" big"` (`9.8%`) to `" person"` (`4.4%`): `"person with a person. The person whose is, a person, a person, a person, a person, a person, a "`
+- **Run 2A (100% STEM Only — No Protection):** Every batch is 100% science. STEM improves fast (`BPB 2.8995 → 1.4948`), **BUT English Perplexity explodes 13× (`7.5 → 98.2`)**! Why? All words share the same weight matrices (`+38.4%` drift), so big science updates overwrite English grammar. On Lily's story prompt, Run 2A breaks into loops: `"person with a person. The person whose is, a person, a person, a person, a person, a perso"` — this is called **Catastrophic Forgetting**.
+- **Run 2B (65% STEM + 35% English Replay + KL Bungee Cord):** We mix **35% English stories** back into every batch (*Replay*) AND attach a **KL Anchor** (a mathematical bungee cord that penalizes the model if its English predictions drift far from a frozen copy of Stage 1). Result: STEM improves (`BPB 2.8995 → 1.5914`), **AND English Perplexity stays rock-solid (`7.5 → 7.55`)**! Lily's story stays fluent: `"big, red ball. She wanted to play with it, but her mom said no. Lily was sad, but her mom said they could"`
+
+![Figure 4d: Controlled A/B race — isolated STEM forgets English 13x while Replay + KL keeps both](../assets/figures/lesson3_forgetting_vs_replay.gif)
+
+*Figure 4d: Controlled A/B race across Steps 0 to 600 — Run 2A forgets English 13× (left) while Run 2B keeps English flat inside the green safety band (right).*
 
 ![Figure 4: Continual pretraining graphs and weight drift](../assets/figures/figure4_continual_replay_kl.png)
 
-*Figure 4: Continual pretraining graphs (top), held-out BPB trajectories (bottom left), and per-layer L2 weight drift (bottom right).*
+*Figure 4: Static summary of the Run 2A vs. Run 2B training graphs (top), BPB curves (bottom left), and per-layer weight drift (`38.4%` vs `22.2%`, bottom right).*
 
-## 2. Run 2B: STEM + 35% English Replay + Stage-1 KL Anchor
+## 2. Seeing the KL Anchor in 3D Embedding Space (Step 0 → Step 600)
 
-Reset to Stage 1 and train for 600 steps while mixing 35% English sequences into every batch and adding a KL penalty against Stage 1's English output distribution:
+What does English Replay + KL actually do to the word vectors inside the embedding table? Every word below starts at `(0, 0, 0)` (its frozen Stage-1 position):
 
-- **Held-out STEM BPB:** drops from `2.8995 → 1.5914`.
-- **Held-out English Perplexity:** remains stable (`7.5 → 7.55`, `BPB 0.7344`).
-- **Weight Drift:** Embeddings shift `16.6%` (vs `35.6%`) and Layers 0–5 shift `22.2%` (vs `38.4%`).
-- English story continuation stays fluent: `"big, red ball. She wanted to play with it, but her mom said no. Lily was sad, but her mom said they could have it. "`
-
-## 3. Watching 3D Embedding Displacement From Stage 1 (Replay + KL)
-
-Plotting each word's 3D displacement vector `Δe(t) = e(t) − e(Stage 1)` from Step 0 to Step 600 of Stage 2B shows the selective effect of English Replay + KL regularization:
-
-- The 6 English story words (`cat`, `dog`, `girl`, `boy`, `happy`, `sad`) stay tightly anchored near the origin (mean L2 drift `0.107`; `cos("cat", "dog") = +0.427`).
-- The 4 STEM words (`gravity`, `atom`, `oxygen`, `energy`) branch outward in distinct 3D directions with `2.8×` larger mean displacement (`0.295`) as STEM training loss drops from `7.52 → 3.78`.
+- The 6 **English story words** (`cat`, `dog`, `girl`, `boy`, `happy`, `sad`) stay calmly pinned inside the blue origin sphere (mean movement `0.107`; `cos("cat", "dog") = +0.427`).
+- The 4 **STEM words** (`gravity`, `atom`, `oxygen`, `energy`) shoot outward in separate 3D directions with **`2.8×` larger movement** (`0.295`) as STEM loss drops from `7.52 → 3.78`!
 
 ![Figure 4c: Real 3D embedding displacement from Stage 1 during continual STEM + Replay & KL](../assets/figures/embedding_3d_continual_stem.gif)
 
-*Figure 4c: Real 3D embedding displacement `Δe(t)` from the Stage 1 anchor during continual STEM + Replay & KL (`Step 0` to `Step 600`).*
+*Figure 4c: Real 3D embedding displacement `Δe(t)` from the Stage 1 anchor during Run 2B (`Step 0` to `Step 600`).*
+
+## 3. Hands-On PowerShell Lab 3: Trigger Forgetting & Fix It in 1 Second
+
+Run the 1-second PyTorch forgetting-vs-replay demo, then prompt all 5 real checkpoints side by side to watch Stage 2A break while Stage 2B stays fluent:
+
+```powershell
+# Inside your transformer-lab folder from Lesson 0:
+.\.venv\Scripts\Activate.ps1
+
+# 1. Watch Catastrophic Forgetting vs. Replay + KL live on a tiny shared network (<1 second)
+python src/lab_training_demos.py --lesson 3
+
+# 2. See Stage 2A forget English vs. Stage 2B stay fluent on our real 15.73M checkpoints
+python src/chat_compare.py --prompt "Once upon a time, a little girl named Lily found a"
+```
+
+- **Instant PyTorch Lab 3 code:** [src/lab_training_demos.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/lab_training_demos.py)
+- **Full Stage 2A / 2B code:** [src/train_all_stages.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/train_all_stages.py)
 
 ## Summary
 
-When a dense model trains on a new domain in isolation, gradient updates overwrite shared parameters used by earlier domains (catastrophic forgetting). Data replay plus a KL anchor against the previous checkpoint preserves prior domain metrics while adding the new domain.
+Training on a new topic alone overwrites old shared weights (**Catastrophic Forgetting**). Mixing in **35% Replay** of old data plus a **KL Anchor** against the previous checkpoint lets the model move STEM weights freely while holding earlier English skills steady.
 
 **Previous:** [Lesson 2: Pretraining From Scratch](lesson2_pretraining_loop.md) · **Next:** [Lesson 4: Post-Training (SFT)](lesson4_posttraining_sft.md)
 
@@ -455,7 +491,7 @@ When a dense model trains on a new domain in isolation, gradient updates overwri
 
 ## 1. Controlled A/B From Identical Stage 1 Weights
 
-Both runs train on 1.60M clean STEM tokens (SciQ train split, asserted 0% overlap with held-out `sciq_test.parquet`):
+Both runs train on 1.60M clean STEM tokens (`allenai/sciq` train split, asserted 0% overlap with held-out `allenai/sciq` test split):
 
 - **Arm 2A (Isolated STEM, 450 steps, `lr=5e-4`):** Eng BPB `0.732 → 1.6661` (`PPL 98.2`, 13× increase), STEM BPB `2.8995 → 1.4948`, `SciQ-200 = 34.0%`.
 - **Arm 2B (Replay + KL, 600 steps):** minimizes `L = L_stem + 0.65·L_eng + 0.15·KL(p_stage1 || p_theta)` on mixed `62%` STEM / `38%` English batches → Eng BPB = `0.7344` (`PPL 7.55`), STEM BPB = `1.5914`.
@@ -465,6 +501,10 @@ Both runs train on 1.60M clean STEM tokens (SciQ train split, asserted 0% overla
 - **Arm 2A drift:** Embed = `35.6%`, Layers 0–5 mean = `38.4%`.
 - **Arm 2B drift:** Embed = `16.6%` (2.1× lower), Layers 0–5 mean = `22.2%` (1.7× lower), retaining the English top-k distribution (`' big'` `12.8%`, `' shiny'` `9.4%`).
 
+![Figure 4d: Controlled A/B race — isolated STEM forgets English 13x while Replay + KL keeps both](../assets/figures/lesson3_forgetting_vs_replay.gif)
+
+*Figure 4d: Controlled A/B trajectory comparing Arm 2A against Arm 2B across Steps 0 to 600.*
+
 ![Figure 4: Continual pretraining graphs and weight drift](../assets/figures/figure4_continual_replay_kl.png)
 
 *Figure 4: Continual pretraining graphs (top), held-out BPB trajectories (bottom left), and per-layer L2 weight drift (bottom right).*
@@ -472,6 +512,11 @@ Both runs train on 1.60M clean STEM tokens (SciQ train split, asserted 0% overla
 ![Figure 4c: Real 3D embedding displacement from Stage 1 during continual STEM + Replay & KL](../assets/figures/embedding_3d_continual_stem.gif)
 
 *Figure 4c: Real 3D PCA of `Δe(t) = e(t) − e(Stage 1)` across 600 steps of Arm 2B: STEM tokens displace `2.8×` farther (`0.295` mean L2) than KL-anchored English tokens (`0.107` mean L2).*
+
+```powershell
+python src/lab_training_demos.py --lesson 3
+python src/chat_compare.py --prompt "Once upon a time, a little girl named Lily found a"
+```
 
 **Previous:** [Lesson 2: Scratch Pretraining](lesson2_pretraining_loop.md) · **Next:** [Lesson 4: Supervised Fine-Tuning (SFT)](lesson4_posttraining_sft.md)
 
@@ -482,50 +527,76 @@ Both runs train on 1.60M clean STEM tokens (SciQ train split, asserted 0% overla
 
 ![Lesson 4 Cover](../assets/covers/lesson4_cover.png)
 
-# Lesson 4: Post-Training (SFT) — Turning a Base Model Into a Q&A Model
+# Lesson 4: Post-Training (SFT) — Turning a Text Completer Into a Q&A Model
 
-*How modern post-training uses completion-only loss masking (`-100` on prompt tokens) to train question answering without erasing pretraining.*
+*After Lesson 3, our Stage 2B model knows both English stories and science facts — yet if you ask it a direct question, it fails to answer cleanly. Here is the simple trick called Supervised Fine-Tuning (SFT) that turns a base model into a clean Q&A model.*
 
-## 1. Why Pretraining Alone Produces Raw Completion
+## 1. The Problem: A Base Model Only Knows How to Continue Text
 
-After Stage 2B, the model has been pretrained on both English and STEM documents, so its objective is still unconditional text continuation. When prompted with:
+Pretraining only taught our Stage 2B model to finish documents — NOT to stop and answer a user's question. Look what happens when we ask Stage 2B directly:
 
 - `"Question: What is photosynthesis? Answer:"` → `"a."`
 - `"Question: What is gravity? Answer:"` → `"."`
 
-## 2. How Modern Supervised Fine-Tuning (SFT) Works
+It is not missing science knowledge — it just does not recognize the `Question: ... Answer:` format yet!
 
-In Stage 3, we format training examples as `Question: ... Answer: ... <eos>` and apply **Completion-Only Loss Masking**:
+## 2. The Fix: SFT With Completion-Only Loss Masking (`−100`)
 
-- Every token in `Question: ... Answer:` receives label `-100` (ignored by cross-entropy; zero gradient).
-- Only the `Answer:` tokens and `<eos>` receive loss and gradient updates.
-- We balance explanatory STEM answers, factual SciQ items, English Q&A, and a `0.25×` English language-modeling replay term.
+Think of **Supervised Fine-Tuning (SFT)** like grading a written exam: **a teacher only grades your written answer — never the question printed at the top of the page.**
+
+In [src/polish_stage3_sft.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/polish_stage3_sft.py), we feed `Question: ... Answer: ... <|eos|>` pairs into the exact same training loop, with one key rule:
+
+- **Every Question token gets target label `−100`:** PyTorch skips `−100` (`0.000` loss, `0.000` gradient), so the model never wastes capacity memorizing user questions.
+- **Only the Answer tokens + `<|eos|>` (End-of-Sequence stop token) get graded:** The model learns *how* to answer clearly and *when* to stop talking!
+- **Balanced mixture + `0.25×` English replay:** We balance explanatory science answers, factual SciQ items, and everyday English Q&A so the model keeps fluent English (`PPL = 8.1`) while nudging weights gently (`18.5%` mean layer drift vs `116%` during scratch pretraining).
+
+![Figure 5c: Completion-only -100 SFT mask and Base vs SFT Logit Lens](../assets/figures/lesson4_sft_mask_and_lens.gif)
+
+*Figure 5c: Watch the `−100` exam-grading scanner skip Question tokens and train Answer + `<eos>` (top), while Stage 3's Logit Lens locks onto `"P"` (start of `"Photosynthesis"`) at Layer 2 (`47.7% → 99.2%`, bottom).*
 
 ![Figure 5: Completion-only SFT masking and Logit Lens](../assets/figures/figure5_sft_completion_mask.png)
 
-*Figure 5: Completion-only SFT masking (top), Base vs. SFT Logit Lens (bottom left), and 5-stage evaluation summary (bottom right).*
+*Figure 5: Static summary of completion-only SFT masking (top), Base vs. SFT Logit Lens (bottom left), and 5-stage evaluation scoreboard (bottom right).*
 
-## 3. Layer-by-Layer Logit Lens: Stage 2B (Base) vs Stage 3 (SFT)
+## 3. Real Stage 3 Answers After Post-Training
 
-Comparing both checkpoints on `"Question: What is photosynthesis?\nAnswer:"`:
-
-**Stage 2B (Base):** remains high-entropy through Layer 5 (top token `"a"` at `6.0%`, entropy = `6.14`).
-
-**Stage 3 (SFT):**
-
-- Layers 0–1: `" The"` (`~5%`)
-- Layer 2: shifts to `" P"` (start of `"Photosynthesis"`) at `47.7%`
-- Layer 3 → `74.7%` · Layer 4 → `91.8%` · Layer 5 → `99.2%` (entropy = `0.09`)
-- Average layer weight change from Stage 2B → Stage 3 is `18.5%` (compared to `116%` during pretraining).
-
-## 4. Measured Stage 3 Outputs & Full 5-Stage Scoreboard
+Compare Stage 2B (`"a."`) against Stage 3 on the exact same questions:
 
 - `"What is photosynthesis?"` → `"Photosynthesis is the process plants use to turn sunlight, water, and carbon dioxide into sugar (food) and oxygen."`
 - `"What is gravity?"` → `"Gravity is the attractive force between objects with mass. Earth's gravity pulls objects downward and keeps planets orbiting the Sun."`
 - `"What is an atom?"` → `"An atom is the basic building block of matter, made of protons and neutrons in a central nucleus with electrons orbiting around it."`
-- **Held-out SciQ-200:** `35.5%` (up from `24.0%` in Stage 1), with English Val PPL = `8.1`.
+- **Official Held-Out SciQ-200:** climbs from `24.0%` (Stage 1) → **`35.5%`** (Stage 3), while English Val PPL remains fluent at **`8.1`**.
 
-All 5 checkpoints, training scripts, and the offline browser course fit in `~1.4 GB` memory and can be run locally on any machine.
+## 4. Hands-On PowerShell Lab 4: Verify `-100` Masking & Chat With All 5 Models Live!
+
+Run Lab 4 to see exact `0.0000` gradients on Question tokens in 1 second, then chat live with all 5 progressive checkpoints side by side:
+
+```powershell
+# Inside your transformer-lab folder from Lesson 0:
+.\.venv\Scripts\Activate.ps1
+
+# 1. Verify exact 0.0000 gradient on Question tokens (-100) vs. active gradient on Answer tokens
+python src/lab_training_demos.py --lesson 4
+
+# 2. Download all 5 trained checkpoints from GitHub Release v1.0.0 (if not downloaded yet)
+gh release download v1.0.0 -R WhiteCranee/transformers-from-scratch --dir checkpoints
+
+# 3. Ask ANY question and watch all 5 checkpoints (Step 0 -> Stage 3 SFT) answer side by side!
+python src/chat_compare.py --qa "What is photosynthesis?"
+python src/chat_compare.py --interactive
+
+# 4. Optional: re-run Stage 3 SFT yourself (~60s on GPU)
+python src/polish_stage3_sft.py
+```
+
+- **Instant PyTorch Lab 4 code:** [src/lab_training_demos.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/lab_training_demos.py)
+- **Full Stage 3 SFT script:** [src/polish_stage3_sft.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/polish_stage3_sft.py)
+- **5-Checkpoint Chat CLI:** [src/chat_compare.py](https://github.com/WhiteCranee/transformers-from-scratch/blob/main/src/chat_compare.py)
+- **Pretrained Checkpoints (Release v1.0.0):** [github.com/WhiteCranee/transformers-from-scratch/releases/tag/v1.0.0](https://github.com/WhiteCranee/transformers-from-scratch/releases/tag/v1.0.0)
+
+## Summary
+
+You have now seen — and can run locally in `~1.4 GB` memory — every single stage of a modern LLM lifecycle: **Tokenization & Embeddings (Lesson 0) → 6-Layer Architecture (Lesson 1) → Scratch Pretraining (Lesson 2) → Continual Pretraining with Replay + KL (Lesson 3) → Completion-Only SFT Post-Training (Lesson 4)**.
 
 **Previous:** [Lesson 3: Continual STEM + Replay & KL](lesson3_continual_replay_kl.md) · **Index:** [All Lessons](README.md)
 
@@ -541,7 +612,7 @@ All 5 checkpoints, training scripts, and the offline browser course fit in `~1.4
 
 ## 1. Completion-Only Cross-Entropy Objective
 
-During SFT, prompt tokens (`Question: q\nAnswer:`) are assigned target index `y_t = -100` so cross-entropy computes gradients exclusively over completion tokens `p_theta(a_t | q, a_<t)`, paired with a `0.25×` English LM replay regularizer.
+During SFT (`src/polish_stage3_sft.py`), prompt tokens (`Question: q\nAnswer:`) are assigned target index `y_t = -100` so cross-entropy computes gradients exclusively over completion tokens `p_theta(a_t | q, a_<t)`, paired with a `0.25×` English LM replay regularizer.
 
 ## 2. Data Mixture Balance & Logit Lens Comparison
 
@@ -551,9 +622,18 @@ Balancing explanatory STEM Q&A, factual SciQ items, and English Q&A prevents sho
 - **Stage 3 (SFT)** on the same prompt: probability on `' P'` rises across depth — `L1 (5.4%) → L2 (47.7%) → L3 (74.7%) → L4 (91.8%) → L5 (99.2%)`, reducing entropy from `7.48 → 0.09`.
 - **Relative weight drift (Stage 2B → Stage 3):** Embed = `18.3%`, Layers 0–5 mean = `18.5%` (vs. `116.1%` in scratch pretraining), while `SciQ-200` reaches `35.5%` and English Val BPB stays at `0.7609` (`PPL 8.1`).
 
+![Figure 5c: Completion-only -100 SFT mask and Base vs SFT Logit Lens](../assets/figures/lesson4_sft_mask_and_lens.gif)
+
+*Figure 5c: Animated `−100` completion-only mask and Stage 2B vs. Stage 3 Logit Lens comparison.*
+
 ![Figure 5: Completion-only SFT masking and Logit Lens](../assets/figures/figure5_sft_completion_mask.png)
 
 *Figure 5: Completion-only SFT masking (top), Base vs. SFT Logit Lens (bottom left), and 5-stage evaluation summary (bottom right).*
+
+```powershell
+python src/lab_training_demos.py --lesson 4
+python src/chat_compare.py --interactive
+```
 
 **Previous:** [Lesson 3: Continual Pretraining](lesson3_continual_replay_kl.md) · **Index:** [All Lessons](README.md)
 
